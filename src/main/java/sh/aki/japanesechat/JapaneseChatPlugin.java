@@ -4,6 +4,7 @@ import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
+import sh.aki.japanesechat.bstats.Metrics;
 import sh.aki.japanesechat.chat.ChatListener;
 import sh.aki.japanesechat.chat.PlayerSettings;
 import sh.aki.japanesechat.command.JpCommand;
@@ -50,6 +51,7 @@ public final class JapaneseChatPlugin extends JavaPlugin {
         PluginCommand jp = Objects.requireNonNull(getCommand("jp"));
         jp.setExecutor(command);
         jp.setTabCompleter(command);
+        new Metrics(this, 36202);
     }
 
     /** Reloads config and messages. On failure the previous state is kept. */

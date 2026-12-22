@@ -5,6 +5,7 @@ All notable changes to this project are documented here. Versions follow
 
 ## Unreleased
 
+- Sends anonymous usage statistics to bStats; turn it off in `plugins/bStats/config.yml`
 - Fixed: while Google could not be reached, every message waited up to the timeout; kanji now pause for 30 seconds after
   two failures in a row, and messages go out in kana right away
 - Fixed: a mistake in `config.yml` turned kanji (which asks Google) back on for servers that had turned it off; the

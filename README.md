@@ -88,6 +88,7 @@ This plugin used to be called JapanizeChat. Delete the old jar.
 - Paper 1.18.2 to 26.3, or a fork such as Purpur. It does not run on Spigot or Folia
 - Java 17 or newer (whatever your Paper version needs)
 - Messages are in English and Japanese, in the language of each player's game
+- Sends anonymous usage statistics (server version, number of players and the like) to [bStats](https://bstats.org). To turn it off, set `enabled: false` in `plugins/bStats/config.yml`
 
 ## Building
 
