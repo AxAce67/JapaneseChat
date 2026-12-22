@@ -5,6 +5,8 @@ All notable changes to this project are documented here. Versions follow
 
 ## Unreleased
 
+## 2.0.1 - 2026-12-23
+
 - Sends anonymous usage statistics to bStats; turn it off in `plugins/bStats/config.yml`
 - Fixed: while Google could not be reached, every message waited up to the timeout; kanji now pause for 30 seconds after
   two failures in a row, and messages go out in kana right away
