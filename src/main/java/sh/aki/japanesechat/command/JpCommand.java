@@ -65,8 +65,9 @@ public final class JpCommand implements TabExecutor {
                     m.send(sender, "error.no-permission");
                     return true;
                 }
-                plugin.load();
-                if (plugin.config().warnings().isEmpty()) {
+                if (!plugin.load()) {
+                    plugin.messages().send(sender, "error.config");
+                } else if (plugin.config().warnings().isEmpty()) {
                     plugin.messages().send(sender, "reload.done");
                 } else {
                     plugin.messages().send(sender, "reload.warnings", plugin.config().warnings().size());

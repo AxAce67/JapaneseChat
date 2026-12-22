@@ -5,6 +5,11 @@ All notable changes to this project are documented here. Versions follow
 
 ## Unreleased
 
+- Fixed: while Google could not be reached, every message waited up to the timeout; kanji now pause for 30 seconds after
+  two failures in a row, and messages go out in kana right away
+- Fixed: a mistake in `config.yml` turned kanji (which asks Google) back on for servers that had turned it off; the
+  settings from before now stay in use, and at startup the plugin does not start
+
 ## 2.0.0 - 2026-11-23
 
 A rewrite, renamed from JapanizeChat. The old `plugins/JapanizeChat` folder is moved to

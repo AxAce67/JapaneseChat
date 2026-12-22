@@ -1,6 +1,7 @@
 package sh.aki.japanesechat;
 
 import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import sh.aki.japanesechat.chat.ChatListener;
@@ -55,6 +56,8 @@ public final class JapaneseChatPlugin extends JavaPlugin {
     public boolean load() {
         try {
             saveDefaultConfig();
+            // reloadConfig would take a file with a mistake in it for an empty one, and turn on what was turned off.
+            new YamlConfiguration().load(new File(getDataFolder(), "config.yml"));
             migrateIfNeeded();
             reloadConfig();
             PluginConfig parsed = PluginConfig.parse(getConfig());
@@ -64,9 +67,9 @@ public final class JapaneseChatPlugin extends JavaPlugin {
             messages = loaded;
             kanji.setTimeout(Duration.ofMillis(parsed.timeoutMs()));
             return true;
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException | InvalidConfigurationException | RuntimeException e) {
             getLogger().severe("Could not load the configuration: " + e);
-            return config != null;
+            return false;
         }
     }
 

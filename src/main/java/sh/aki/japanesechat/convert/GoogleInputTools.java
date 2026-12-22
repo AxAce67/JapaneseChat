@@ -30,6 +30,7 @@ public final class GoogleInputTools {
             return size() > CACHE_SIZE;
         }
     });
+    private final Rest rest = new Rest(2, 30_000);
     private volatile Duration timeout;
 
     public GoogleInputTools(Duration timeout) {
@@ -46,14 +47,19 @@ public final class GoogleInputTools {
         if (hit != null) {
             return Optional.of(hit);
         }
+        if (rest.resting(System.currentTimeMillis())) {
+            return Optional.empty();
+        }
         try {
             URI uri = URI.create("https://inputtools.google.com/request?itc=ja-t-i0-und&num=1&cp=0&cs=1"
                     + "&ie=utf-8&oe=utf-8&text=" + URLEncoder.encode(kana, StandardCharsets.UTF_8));
             HttpRequest request = HttpRequest.newBuilder(uri).timeout(timeout).GET().build();
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
+                rest.failed(System.currentTimeMillis());
                 return Optional.empty();
             }
+            rest.worked();
             Optional<String> result = parse(response.body());
             result.ifPresent(r -> cache.put(kana, r));
             return result;
@@ -61,6 +67,7 @@ public final class GoogleInputTools {
             Thread.currentThread().interrupt();
             return Optional.empty();
         } catch (Exception e) {
+            rest.failed(System.currentTimeMillis());
             return Optional.empty();
         }
     }
