@@ -4,7 +4,7 @@
 
 # JapaneseChat
 
-ローマ字のチャットに日本語（漢字）の読みを付ける Minecraft プラグイン
+ローマ字のチャットに、漢字まじりの読みを付けます（Minecraft / Paper・Purpur 用）
 
 [![build](https://img.shields.io/github/actions/workflow/status/AxAce67/JapaneseChat/ci.yml?branch=main&label=build)](https://github.com/AxAce67/JapaneseChat/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/AxAce67/JapaneseChat?include_prereleases&label=release)](https://github.com/AxAce67/JapaneseChat/releases) [![Modrinth](https://img.shields.io/modrinth/dt/japanesechat?logo=modrinth&label=Modrinth&color=00AF5C)](https://modrinth.com/plugin/japanesechat) [![license](https://img.shields.io/github/license/AxAce67/JapaneseChat)](LICENSE)<br>
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.18.2%E2%80%9326.3-62B47A) ![server](https://img.shields.io/badge/server-Paper%20%7C%20Purpur-1E88E5) ![Java](https://img.shields.io/badge/Java-17%2B-E76F00)
@@ -13,42 +13,34 @@
 
 </div>
 
-ダウンロード: [Modrinth](https://modrinth.com/plugin/japanesechat) · [GitHub Releases](https://github.com/AxAce67/JapaneseChat/releases)
+ダウンロード: [Modrinth](https://modrinth.com/plugin/japanesechat) · [CraftShelf](https://shelf.aki.sh/p/japanesechat) · [GitHub Releases](https://github.com/AxAce67/JapaneseChat/releases)
 
-ローマ字で打ったチャットに、日本語の読みを付ける Minecraft サーバー（Paper / Purpur）用のプラグインです。発言の後ろに変換結果が付きます。
+ローマ字で打ったチャットの後ろに、日本語の読みを付けます。
 
 ```
 <Steve> kyou ha ii tenki (今日はいい天気)
 ```
 
-- IME と同じようにローマ字をかなに変換し（`konnichiha`、`minna`、`gakkou`、`kyou`、`ra-men` など）、さらに漢字に変換
-- 英語は変換しません。大文字を含む単語・URL・プレイヤー名はそのまま残します（`kore OK desu` → `これ OK です`）。
-  ローマ字の文に少しだけ混ざった英単語もそのまま残します（`kyou no event tanoshimi` → `今日の event 楽しみ`）。
-  英単語がそれより多い発言は変換しません。
-- 他のプラグインのチャットの見た目（書式）を崩しません。変換結果は発言の後ろに付け足します
-- 自分の発言を変換するか、他の人の変換を表示するかを、プレイヤーごとに選べます
-- メッセージは日本語と英語。プレイヤーのゲームの言語に合わせて自動で切り替え
+## できること
 
-## 動作環境
+- 日本語入力と同じ打ち方で読みます。`konnichiha`、`minna`、`gakkou`、`ra-men` のように打てます
+- 大文字の入った単語、URL、プレイヤー名はそのままです。`kore OK desu` は「これ OK です」になります
+- ローマ字の文に英単語が少しまざっていても読めます。`kyou no event tanoshimi` は「今日の event 楽しみ」になります。英単語のほうが多い発言は変換しません
+- ほかのプラグインで変えたチャットの見た目は崩れません。発言の後ろに足すだけです
+- 自分の発言を変換するか、ほかの人の変換を見るかを、プレイヤーが選べます
 
-- Paper 1.18.2〜26.x（Purpur などのフォークも可）。Spigot と Folia には対応していません。
-  （MiniMessage が Paper に入ったのが 1.18.2 のため、それより前には対応していません）
-- Java 17 以降（Paper のバージョンが必要とするもの）
+## はじめかた
 
-## 漢字変換とプライバシー
+1. jar を `plugins/` に入れてサーバーを起動します。これだけで、ローマ字の発言に読みが付きます。
+2. いらない人は、`/jp off` で自分の発言の変換を、`/jp view off` でほかの人の変換の表示を止められます。
 
-漢字への変換には、Google の非公式サービス「Google Input Tools」を使います。変換する発言ごとに、
-そのかなが Google に送られます（プレイヤー名やほかの発言は送りません）。応答を待つのは最大
-`kanji.timeout-ms`（2 秒）までで、結果は一時保存して使い回します。応答がないときは、かなを表示します。
-`kanji.enabled: false` にすると Google には何も送らず、かなだけを表示します。
+**漢字に直すために、変換する発言のかなを Google に送ります。** プレイヤー名やほかの発言は送りません。送りたくないときは、`plugins/JapaneseChat/config.yml` で `kanji.enabled: false` にして `/jp reload` と打つと、かなだけになります。
 
-変換は Paper のチャット用スレッドで行うため、Google の応答を待ってもサーバーは止まりません。
-
-## コマンド
+## コマンドと権限
 
 `/jp` は `/japanesechat` の省略形です。
 
-| コマンド | 権限 | |
+| コマンド | 権限 | 内容 |
 |---|---|---|
 | `/jp` | `japanesechat.use` | 自分の設定とヘルプ |
 | `/jp on`、`/jp off` | `japanesechat.use` | 自分の発言を変換する・しない |
@@ -61,26 +53,40 @@
 
 ## 設定
 
-```yaml
-language: auto            # auto（プレイヤーのゲームの言語）、en、ja
+`plugins/JapaneseChat/config.yml` にあります。
 
-kanji:
-  enabled: true           # false にすると、かなのみ（Google に何も送らない）
-  timeout-ms: 2000
+| 項目 | 初期設定 | 内容 |
+|---|---|---|
+| `language` | `auto` | メッセージの言語。`auto` はプレイヤーのゲームの言語 |
+| `kanji.enabled` | `true` | 漢字に直す。`false` ならかなだけで、Google には何も送らない |
+| `kanji.timeout-ms` | `2000` | Google の返事を待つ時間（ミリ秒） |
+| `format` | `" <gray>(<converted>)"` | 発言の後ろに付ける形（MiniMessage） |
+| `defaults.convert` | `true` | まだ `/jp` で選んでいない人の発言を変換する |
+| `defaults.view` | `true` | まだ選んでいない人に、ほかの人の変換を見せる |
 
-format: " <gray>(<converted>)"   # 発言の後ろに付ける書式（MiniMessage）
+メッセージを変えるには、`plugins/JapaneseChat/lang/messages_ja.properties` を作り、変えたいものだけを書きます。
+一覧は [messages_ja.properties](src/main/resources/lang/messages_ja.properties) にあります。
 
-defaults:                 # /jp で選んでいないプレイヤーの設定
-  convert: true
-  view: true
-```
+## 漢字変換とプライバシー
 
-メッセージを変えたいときは、`plugins/JapaneseChat/lang/messages_ja.properties` を作り、変えたいキーだけを
-書いてください。キーの一覧は [messages_ja.properties](src/main/resources/lang/messages_ja.properties) にあります。
+漢字に直すのは、Google の非公式サービス「Google Input Tools」です。変換する発言ごとに、そのかなを Google に送ります。
+プレイヤー名やほかの発言は送りません。返事を待つのは最大 2 秒で、返事がなければかなを出します。一度変換したものは、しばらく覚えて使い回します。
 
-1.x（JapanizeChat）からの更新: 古い jar は削除してください。`plugins/JapanizeChat` フォルダーは `plugins/JapaneseChat`
-に移され、権限は `japanesechat.*` に変わります。`config.yml` は最初の起動時に自動で変換されます（元のファイルは `config-1.x.yml` として残ります）。
-「変換を表示しない」設定は、各プレイヤーが参加したときに引き継がれます。
+返事を待つ間も、サーバーは止まりません。変換は Paper のチャット用のスレッドで行います。
+
+## 1.x からの更新
+
+前の名前は JapanizeChat です。古い jar は消してください。
+
+- `plugins/JapanizeChat` は `plugins/JapaneseChat` に移ります。`config.yml` は最初の起動で変換し、元のファイルは `config-1.x.yml` として残します。
+- 権限は `japanesechat.*` に変わります。
+- 「変換を表示しない」を選んでいた人の設定は、参加したときに引き継ぎます。
+
+## 動作環境
+
+- Paper 1.18.2〜26.3、または Purpur などの派生版。Spigot と Folia では動きません
+- Java 17 以降（使う Paper のバージョンが必要とするもの）
+- メッセージは日本語と英語。プレイヤーのゲームの言語に合わせます
 
 ## ビルド
 

@@ -1,0 +1,42 @@
+Adds the Japanese reading after chat messages typed in romaji.
+
+```
+<Steve> kyou ha ii tenki (今日はいい天気)
+```
+
+## Features
+
+- Type as you would with a Japanese keyboard input: `konnichiha`, `minna`, `gakkou`, `ra-men`
+- Words with capital letters, URLs and player names stay as they are. `kore OK desu` becomes これ OK です
+- A few English words in a romaji sentence are fine: `kyou no event tanoshimi` becomes 今日の event 楽しみ. Messages with more English than that are not converted
+- Chat formats from other plugins stay intact, because the reading is only added after the message
+- Players choose whether their own messages are converted, and whether they see other people's readings
+
+## Getting started
+
+1. Put the jar in `plugins/` and start the server. Romaji messages now get a reading.
+2. Players who do not want it can type `/jp off` for their own messages, or `/jp view off` to hide other people's readings.
+
+**To get kanji, the kana of each converted message are sent to Google.** Player names and other messages are not. If you do not want this, set `kanji.enabled: false` in `plugins/JapaneseChat/config.yml` and run `/jp reload`. Readings are then in kana only.
+
+## Commands
+
+| Command | |
+|---|---|
+| `/jp` | Your settings and help |
+| `/jp on`, `/jp off` | Convert your own messages or not |
+| `/jp view [on\|off]` | Show other people's readings or not |
+| `/jp test <text>` | Try a conversion (admins) |
+| `/jp reload` | Read the settings again (admins) |
+
+The permissions and settings are in the [README](https://github.com/AxAce67/JapaneseChat#readme).
+
+## Requirements
+
+- Paper 1.18.2 to 26.3, or a fork such as Purpur. It does not run on Spigot or Folia
+- Java 17 or newer (whatever your Paper version needs)
+- Messages are in English and Japanese, in the language of each player's game
+
+This plugin used to be called JapanizeChat. When updating from 1.x, delete the old jar. Your settings are carried over, but the permissions are now `japanesechat.*`.
+
+If something is wrong, please report it on [GitHub](https://github.com/AxAce67/JapaneseChat/issues).

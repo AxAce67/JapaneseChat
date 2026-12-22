@@ -4,7 +4,7 @@
 
 # JapaneseChat
 
-Adds the Japanese reading to Minecraft chat typed in romaji
+Adds the Japanese reading, with kanji, to chat typed in romaji (Minecraft, Paper / Purpur)
 
 [![build](https://img.shields.io/github/actions/workflow/status/AxAce67/JapaneseChat/ci.yml?branch=main&label=build)](https://github.com/AxAce67/JapaneseChat/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/AxAce67/JapaneseChat?include_prereleases&label=release)](https://github.com/AxAce67/JapaneseChat/releases) [![Modrinth](https://img.shields.io/modrinth/dt/japanesechat?logo=modrinth&label=Modrinth&color=00AF5C)](https://modrinth.com/plugin/japanesechat) [![license](https://img.shields.io/github/license/AxAce67/JapaneseChat)](LICENSE)<br>
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.18.2%E2%80%9326.3-62B47A) ![server](https://img.shields.io/badge/server-Paper%20%7C%20Purpur-1E88E5) ![Java](https://img.shields.io/badge/Java-17%2B-E76F00)
@@ -13,39 +13,30 @@ Adds the Japanese reading to Minecraft chat typed in romaji
 
 </div>
 
-Download: [Modrinth](https://modrinth.com/plugin/japanesechat) · [GitHub Releases](https://github.com/AxAce67/JapaneseChat/releases)
+Download: [Modrinth](https://modrinth.com/plugin/japanesechat) · [CraftShelf](https://shelf.aki.sh/en/p/japanesechat) · [GitHub Releases](https://github.com/AxAce67/JapaneseChat/releases)
 
-A Minecraft server plugin (Paper / Purpur) for Japanese chat typed in romaji. The Japanese reading is added after the message:
+Adds the Japanese reading after chat messages typed in romaji.
 
 ```
 <Steve> kyou ha ii tenki (今日はいい天気)
 ```
 
-- IME-style romaji to kana (`konnichiha`, `minna`, `gakkou`, `kyou`, `ra-men`, ...), then kanji
-- English is left alone. Words with capital letters, URLs and player names stay as they are
-  (`kore OK desu` → `これ OK です`), and so do a few English words in a romaji sentence
-  (`kyou no event tanoshimi` → `今日の event 楽しみ`). With more English words than that, the message is
-  not converted.
-- Keeps the chat format of other plugins; the conversion is added to the message
-- Players choose whether their messages are converted and whether they see conversions
-- English and Japanese messages, per player
+## Features
 
-## Requirements
+- Type as you would with a Japanese keyboard input: `konnichiha`, `minna`, `gakkou`, `ra-men`
+- Words with capital letters, URLs and player names stay as they are. `kore OK desu` becomes これ OK です
+- A few English words in a romaji sentence are fine: `kyou no event tanoshimi` becomes 今日の event 楽しみ. Messages with more English than that are not converted
+- Chat formats from other plugins stay intact, because the reading is only added after the message
+- Players choose whether their own messages are converted, and whether they see other people's readings
 
-- Paper 1.18.2 – 26.x, or a fork such as Purpur. Spigot and Folia are not supported.
-  (1.18.2 is the first Paper with MiniMessage built in.)
-- Java 17 or newer (whatever your Paper version needs)
+## Getting started
 
-## Kanji and privacy
+1. Put the jar in `plugins/` and start the server. Romaji messages now get a reading.
+2. Players who do not want it can type `/jp off` for their own messages, or `/jp view off` to hide other people's readings.
 
-Kanji come from Google Input Tools, an unofficial Google service. For each converted message the
-kana are sent to Google; the player name and other messages are not. The plugin waits at most
-`kanji.timeout-ms` (2 seconds) and caches results; when Google does not answer, the kana are shown.
-Set `kanji.enabled: false` to send nothing and show kana only.
+**To get kanji, the kana of each converted message are sent to Google.** Player names and other messages are not. If you do not want this, set `kanji.enabled: false` in `plugins/JapaneseChat/config.yml` and run `/jp reload`. Readings are then in kana only.
 
-Chat is converted on Paper's chat thread, so waiting for Google never stops the server.
-
-## Commands
+## Commands and permissions
 
 `/jp` is short for `/japanesechat`.
 
@@ -62,27 +53,41 @@ Chat is converted on Paper's chat thread, so waiting for Google never stops the 
 
 ## Configuration
 
-```yaml
-language: auto            # auto (each player's game language), en, ja
+These are in `plugins/JapaneseChat/config.yml`.
 
-kanji:
-  enabled: true           # false: kana only, nothing is sent to Google
-  timeout-ms: 2000
+| Option | Default | |
+|---|---|---|
+| `language` | `auto` | Language of the messages. `auto` is the language of each player's game |
+| `kanji.enabled` | `true` | Convert to kanji. With `false`, readings are in kana and nothing is sent to Google |
+| `kanji.timeout-ms` | `2000` | How long to wait for Google, in milliseconds |
+| `format` | `" <gray>(<converted>)"` | What is added after the message (MiniMessage) |
+| `defaults.convert` | `true` | Convert messages of players who have not chosen with `/jp` |
+| `defaults.view` | `true` | Show other people's readings to players who have not chosen |
 
-format: " <gray>(<converted>)"   # MiniMessage, added after the message
+To change messages, create `plugins/JapaneseChat/lang/messages_en.properties` with only the ones you want to change.
+They are listed in [messages.properties](src/main/resources/lang/messages.properties).
 
-defaults:                 # for players who have not used /jp
-  convert: true
-  view: true
-```
+## Kanji and privacy
 
-To change messages, create `plugins/JapaneseChat/lang/messages_en.properties` (or `messages_ja`) with
-only the keys you want to change. The keys are in
-[messages.properties](src/main/resources/lang/messages.properties).
+Kanji come from Google Input Tools, an unofficial Google service. The kana of each converted message are sent to Google, but not the
+player name or other messages. The plugin waits at most 2 seconds and shows the kana if there is no answer. Readings are remembered
+for a while and used again.
 
-Upgrading from 1.x (JapanizeChat): remove the old jar. The `plugins/JapanizeChat` folder is moved to
-`plugins/JapaneseChat`, permissions are now `japanesechat.*`, `config.yml` is converted on first start (the old file is kept as `config-1.x.yml`),
-and players' "hide conversions" choice is moved over when they join.
+The server does not stop while waiting. Messages are converted on Paper's chat thread.
+
+## Updating from 1.x
+
+This plugin used to be called JapanizeChat. Delete the old jar.
+
+- `plugins/JapanizeChat` moves to `plugins/JapaneseChat`. `config.yml` is converted on the first start, and the old file is kept as `config-1.x.yml`.
+- The permissions are now `japanesechat.*`.
+- Players who had hidden the readings keep that choice, which is moved over when they join.
+
+## Requirements
+
+- Paper 1.18.2 to 26.3, or a fork such as Purpur. It does not run on Spigot or Folia
+- Java 17 or newer (whatever your Paper version needs)
+- Messages are in English and Japanese, in the language of each player's game
 
 ## Building
 
