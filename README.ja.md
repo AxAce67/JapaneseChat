@@ -25,16 +25,16 @@
 
 - 日本語入力と同じ打ち方で読みます。`konnichiha`、`minna`、`gakkou`、`ra-men` のように打てます
 - 大文字の入った単語、URL、プレイヤー名はそのままです。`kore OK desu` は「これ OK です」になります
-- ローマ字の文に英単語が少しまざっていても読めます。`kyou no event tanoshimi` は「今日の event 楽しみ」になります。英単語のほうが多い発言は変換しません
-- ほかのプラグインで変えたチャットの見た目は崩れません。発言の後ろに足すだけです
-- 自分の発言を変換するか、ほかの人の変換を見るかを、プレイヤーが選べます
+- ローマ字の文に英単語が少し混ざっていても読めます。`kyou no event tanoshimi` は「今日の event 楽しみ」になります。英単語のほうが多い発言は変換しません
+- 他のプラグインで変えたチャットの見た目は崩れません。発言の後ろに足すだけです
+- 自分の発言を変換するか、他の人の変換を見るかを、プレイヤーが選べます
 
-## はじめかた
+## はじめ方
 
 1. jar を `plugins/` に入れてサーバーを起動します。これだけで、ローマ字の発言に読みが付きます。
-2. いらない人は、`/jp off` で自分の発言の変換を、`/jp view off` でほかの人の変換の表示を止められます。
+2. いらない人は、`/jp off` で自分の発言の変換を、`/jp view off` で他の人の変換の表示を止められます。
 
-**漢字に直すために、変換する発言のかなを Google に送ります。** プレイヤー名やほかの発言は送りません。送りたくないときは、`plugins/JapaneseChat/config.yml` で `kanji.enabled: false` にして `/jp reload` と打つと、かなだけになります。
+**漢字に直すために、変換する発言をひらがなにして Google に送ります。** プレイヤー名や他の発言は送りません。送りたくないときは、`plugins/JapaneseChat/config.yml` で `kanji.enabled: false` にして `/jp reload` と打つと、変換はひらがなだけになります。
 
 ## コマンドと権限
 
@@ -58,19 +58,19 @@
 | 項目 | 初期設定 | 内容 |
 |---|---|---|
 | `language` | `auto` | メッセージの言語。`auto` はプレイヤーのゲームの言語 |
-| `kanji.enabled` | `true` | 漢字に直す。`false` ならかなだけで、Google には何も送らない |
+| `kanji.enabled` | `true` | 漢字に直す。`false` ならひらがなだけで、Google には何も送らない |
 | `kanji.timeout-ms` | `2000` | Google の返事を待つ時間（ミリ秒） |
 | `format` | `" <gray>(<converted>)"` | 発言の後ろに付ける形（MiniMessage） |
 | `defaults.convert` | `true` | まだ `/jp` で選んでいない人の発言を変換する |
-| `defaults.view` | `true` | まだ選んでいない人に、ほかの人の変換を見せる |
+| `defaults.view` | `true` | まだ選んでいない人に、他の人の変換を見せる |
 
 メッセージを変えるには、`plugins/JapaneseChat/lang/messages_ja.properties` を作り、変えたいものだけを書きます。
 一覧は [messages_ja.properties](src/main/resources/lang/messages_ja.properties) にあります。
 
 ## 漢字変換とプライバシー
 
-漢字に直すのは、Google の非公式サービス「Google Input Tools」です。変換する発言ごとに、そのかなを Google に送ります。
-プレイヤー名やほかの発言は送りません。返事を待つのは最大 2 秒で、返事がなければかなを出します。一度変換したものは、しばらく覚えて使い回します。
+漢字に直すのは、Google の非公式サービス「Google Input Tools」です。変換する発言をひらがなにして、1 回ごとに Google に送ります。
+プレイヤー名や他の発言は送りません。返事を待つのは最大 2 秒で、返事がなければひらがなのまま表示します。一度変換したものは、しばらく覚えて使い回します。
 
 返事を待つ間も、サーバーは止まりません。変換は Paper のチャット用のスレッドで行います。
 
