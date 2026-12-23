@@ -57,4 +57,27 @@ class PluginConfigTest {
         assertEquals(2, c.warnings().size());
         assertEquals(200, c.timeoutMs());
     }
+
+    @Test
+    void aMistakeDoesNotTurnKanjiOn() throws Exception {
+        assertFalse(PluginConfig.parse(yaml("kanji: {enabled: \"false\"}")).kanji());
+        PluginConfig typo = PluginConfig.parse(yaml("kanji: {enabled: flase}"));
+        assertFalse(typo.kanji());
+        assertEquals(1, typo.warnings().size());
+        assertTrue(PluginConfig.parse(yaml("language: en")).kanji());
+    }
+
+    @Test
+    void replacesAFormatThatCannotBeUsed() throws Exception {
+        PluginConfig c = PluginConfig.parse(yaml("format: \" \u00a77(<converted>)\""));
+        assertEquals(" <gray>(<converted>)", c.format());
+        assertEquals(1, c.warnings().size());
+    }
+
+    @Test
+    void readsLanguageCodes() throws Exception {
+        assertEquals("ja", PluginConfig.parse(yaml("language: ja_JP")).language());
+        assertEquals("auto", PluginConfig.parse(yaml("kanji: {enabled: true}")).language());
+        assertEquals(1, PluginConfig.parse(yaml("language: japanese")).warnings().size());
+    }
 }

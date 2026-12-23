@@ -19,7 +19,6 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.time.Duration;
 import java.util.Objects;
 
 public final class JapaneseChatPlugin extends JavaPlugin {
@@ -35,7 +34,7 @@ public final class JapaneseChatPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        kanji = new GoogleInputTools(Duration.ofMillis(2000));
+        kanji = new GoogleInputTools();
         moveOldDataFolder();
         if (!load()) {
             getServer().getPluginManager().disablePlugin(this);
@@ -65,9 +64,12 @@ public final class JapaneseChatPlugin extends JavaPlugin {
             PluginConfig parsed = PluginConfig.parse(getConfig());
             Messages loaded = Messages.load(parsed.language(), getDataFolder().toPath().resolve("lang"));
             parsed.warnings().forEach(w -> getLogger().warning("config.yml: " + w));
+            loaded.warnings().forEach(getLogger()::warning);
             config = parsed;
             messages = loaded;
-            kanji.setTimeout(Duration.ofMillis(parsed.timeoutMs()));
+            if (settings != null) {
+                getServer().getOnlinePlayers().forEach(settings::load); // the defaults may have changed
+            }
             return true;
         } catch (IOException | InvalidConfigurationException | RuntimeException e) {
             getLogger().severe("Could not load the configuration: " + e);
@@ -101,6 +103,11 @@ public final class JapaneseChatPlugin extends JavaPlugin {
         }
         PluginConfig.migrate(current, defaults).save(file);
         getLogger().info("Converted config.yml from 1.x. The old file was saved as " + backup.getName());
+    }
+
+    /** Mistakes found in the files when they were last loaded. */
+    public int warnings() {
+        return config.warnings().size() + messages.warnings().size();
     }
 
     public PluginConfig config() {

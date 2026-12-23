@@ -15,6 +15,7 @@ import sh.aki.japanesechat.config.PluginConfig;
 import sh.aki.japanesechat.convert.Japanizer;
 
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Appends the conversion to chat messages. The existing renderer is wrapped, not replaced, so chat
@@ -22,6 +23,8 @@ import java.util.Optional;
  */
 public final class ChatListener implements Listener {
 
+    /** Holds the place of the conversion while the chat is laid out. A private-use character, never typed in romaji. */
+    private static final String MARK = "\uF8FE";
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private final JapaneseChatPlugin plugin;
 
@@ -44,8 +47,11 @@ public final class ChatListener implements Listener {
         Component suffix = MM.deserialize(plugin.config().format(), Placeholder.unparsed("converted", converted.get()));
         ChatRenderer previous = event.renderer();
         event.renderer((source, name, message, viewer) -> {
-            boolean show = !(viewer instanceof Player p) || plugin.settings().get(p.getUniqueId()).view();
-            return previous.render(source, name, show ? message.append(suffix) : message, viewer);
+            // Most renderers lay a message out once and hand the same result to everyone (Paper keeps it), so what
+            // differs between viewers is put in afterwards.
+            boolean show = !(viewer instanceof Player p) || p.equals(source) || plugin.settings().get(p.getUniqueId()).view();
+            return previous.render(source, name, message.append(Component.text(MARK)), viewer)
+                    .replaceText(b -> b.matchLiteral(MARK).replacement(show ? suffix : Component.empty()));
         });
     }
 
@@ -57,7 +63,8 @@ public final class ChatListener implements Listener {
         }
         PluginConfig config = plugin.config();
         if (config.kanji() && mayBlock) {
-            return Optional.of(result.get().join(kana -> plugin.kanji().convert(kana).orElse(kana)));
+            long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(config.timeoutMs());
+            return Optional.of(result.get().join(kana -> plugin.kanji().convert(kana, deadline).orElse(kana)));
         }
         return Optional.of(result.get().kana());
     }

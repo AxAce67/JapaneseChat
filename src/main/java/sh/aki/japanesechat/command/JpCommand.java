@@ -45,6 +45,10 @@ public final class JpCommand implements TabExecutor {
                     m.send(sender, "error.player-only");
                     return true;
                 }
+                if (args.length >= 2 && !args[1].equalsIgnoreCase("on") && !args[1].equalsIgnoreCase("off")) {
+                    m.send(p, "usage.view");
+                    return true;
+                }
                 boolean on = args.length >= 2
                         ? args[1].equalsIgnoreCase("on")
                         : !plugin.settings().get(p.getUniqueId()).view();
@@ -67,10 +71,10 @@ public final class JpCommand implements TabExecutor {
                 }
                 if (!plugin.load()) {
                     plugin.messages().send(sender, "error.config");
-                } else if (plugin.config().warnings().isEmpty()) {
+                } else if (plugin.warnings() == 0) {
                     plugin.messages().send(sender, "reload.done");
                 } else {
-                    plugin.messages().send(sender, "reload.warnings", plugin.config().warnings().size());
+                    plugin.messages().send(sender, "reload.warnings", plugin.warnings());
                 }
             }
             default -> m.send(sender, "error.unknown", args[0]);

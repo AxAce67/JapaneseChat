@@ -14,6 +14,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -33,27 +34,39 @@ public final class Messages {
 
     private final Map<String, Map<String, String>> tables;
     private final String language;
+    private final List<String> warnings;
 
-    private Messages(Map<String, Map<String, String>> tables, String language) {
+    private Messages(Map<String, Map<String, String>> tables, String language, List<String> warnings) {
         this.tables = tables;
+        this.warnings = List.copyOf(warnings);
         this.language = language;
     }
 
     /** @param language {@code auto} (each player's client language), or a language code */
     public static Messages load(String language, Path overrideDir) throws IOException {
         Map<String, Map<String, String>> tables = new HashMap<>();
+        List<String> warnings = new ArrayList<>();
         for (String lang : BUNDLED) {
             Map<String, String> table = new HashMap<>(bundled(lang));
             Path override = overrideDir.resolve("messages_" + lang + ".properties");
             if (Files.isRegularFile(override)) {
                 try (Reader r = Files.newBufferedReader(override, StandardCharsets.UTF_8)) {
-                    table.putAll(read(r));
+                    read(r).forEach((key, text) -> {
+                        try {
+                            MM.deserialize(text);
+                            table.put(key, text);
+                        } catch (RuntimeException e) {
+                            warnings.add(override.getFileName() + ": " + key + " cannot be used: colours are written like <gray>, not with & or \u00a7");
+                        }
+                    });
+                } catch (IOException | IllegalArgumentException e) {
+                    warnings.add(override.getFileName() + " could not be read, so it is left out. Save it as UTF-8. (" + e + ")");
                 }
             }
             tables.put(lang, table);
         }
         String lang = language == null ? "auto" : language.trim().toLowerCase(Locale.ROOT);
-        return new Messages(tables, lang);
+        return new Messages(tables, lang, warnings);
     }
 
     public static Map<String, String> bundled(String lang) throws IOException {
@@ -72,6 +85,11 @@ public final class Messages {
         Map<String, String> m = new HashMap<>();
         p.forEach((k, v) -> m.put(k.toString(), v.toString()));
         return m;
+    }
+
+    /** What was wrong with the files in the plugin folder. */
+    public List<String> warnings() {
+        return warnings;
     }
 
     public String languageOf(CommandSender sender) {

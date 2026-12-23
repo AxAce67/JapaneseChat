@@ -59,4 +59,42 @@ class JapanizerTest {
         assertEquals(Optional.empty(), kana("こんにちは"));
         assertEquals(Optional.empty(), kana("konnichiha 世界"));
     }
+
+    @Test
+    void keepsNamesWithPunctuation() {
+        Predicate<String> steve = Set.of("steve")::contains;
+        assertEquals(Optional.of("steve, きて"), Japanizer.toKana("steve, kite", steve));
+        assertEquals(Optional.of("@steve きて"), Japanizer.toKana("@steve kite", steve));
+    }
+
+    @Test
+    void readsLaughter() {
+        assertEquals(Optional.of("すごい www"), kana("sugoi www"));
+        assertEquals(Optional.of("まじ w"), kana("maji w"));
+        assertEquals(Optional.of("やばい www"), kana("yabaiwww"));
+        assertEquals(Optional.empty(), kana("www"));
+        assertEquals(Optional.empty(), kana("aww"));
+        assertEquals(Optional.empty(), kana("ewww"));
+    }
+
+    @Test
+    void readsParticles() {
+        assertEquals(Optional.of("ごはんをたべる"), kana("gohan o taberu"));
+        assertEquals(Optional.of("がっこうへいく"), kana("gakkou e iku"));
+        assertEquals(Optional.of("え、ほんとう？"), kana("e, hontou?"));
+    }
+
+    @Test
+    void leavesShortEnglishAlone() {
+        for (String s : new String[]{"no", "No", "me too", "hi", "go home", "no no no", "bye!", "to be", "game time"}) {
+            assertEquals(Optional.empty(), kana(s), s);
+        }
+        assertEquals(Optional.of("あれ？"), kana("are?"));
+        assertEquals(Optional.of("めがいたい"), kana("me ga itai"));
+    }
+
+    @Test
+    void keepsLinksWithoutAKnownEnding() {
+        assertEquals(Optional.of("みて youtu.be/abc"), kana("mite youtu.be/abc"));
+    }
 }

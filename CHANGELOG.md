@@ -5,6 +5,20 @@ All notable changes to this project are documented here. Versions follow
 
 ## Unreleased
 
+- Short English messages such as `no`, `hi`, `me too` and `go home` are left alone; they were read as Japanese
+- `www` after a message is kept as it is; `sugoi www` was not converted at all because of it
+- `o` and `e` between words are read as the particles を and へ, as `wa` already was
+- Numbers such as `3.5`, `1,000` and `20-30` stay as they are; `3.5ji` became 3。5じ
+- Player names next to punctuation, as in `steve, kite`, and links such as `youtu.be/abc` are kept, and not sent to Google
+- Mistakes in `format`, `language` and your own message files are reported, and the default is used in their place
+- Fixed: `/jp view off` did not hide the conversions of other players on most versions
+- Fixed: `/jp view` with a word it does not know turned the conversions off
+- Fixed: changed `defaults` only applied to players who joined after `/jp reload`
+- Fixed: `kanji.enabled: "false"`, in quotes, was taken for on, so messages were still sent to Google
+- Fixed: one `format` with old colour codes (`§7`) stopped every conversion
+- Fixed: an answer from Google that stopped halfway held the message back for good, and a message with several parts could wait longer than `kanji.timeout-ms`
+- Fixed: `language: ja_JP` gave English messages; it is now the same as `ja`
+
 ## 2.0.1 - 2026-12-23
 
 - Sends anonymous usage statistics to bStats; turn it off in `plugins/bStats/config.yml`

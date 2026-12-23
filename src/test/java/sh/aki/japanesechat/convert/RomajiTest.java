@@ -36,9 +36,14 @@ class RomajiTest {
             "ra-men, らーめん",
             "arigatou!, ありがとう！",
             "doko?, どこ？",
+            "'1,000en', '1,000えん'",
             "xtu, っ",
             "kawaii, かわいい",
             "desu., です。",
+            "3.5ji, 3.5じ",
+            "20-30pun, 20-30ぷん",
+            "-5do, -5ど",
+            "3ji., 3じ。",
     })
     void converts(String romaji, String kana) {
         assertEquals(kana, Romaji.toKana(romaji));

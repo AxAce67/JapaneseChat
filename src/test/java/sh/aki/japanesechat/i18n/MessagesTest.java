@@ -4,8 +4,10 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
@@ -72,5 +74,16 @@ class MessagesTest {
             s.add(m.group(1));
         }
         return s;
+    }
+
+    @Test
+    void leavesOutWhatCannotBeUsed(@TempDir Path dir) throws IOException {
+        Files.writeString(dir.resolve("messages_en.properties"), "reload.done=\u00a7aDone\nconvert.on=<green>Yes");
+        Files.write(dir.resolve("messages_ja.properties"), "reload.done=完了".getBytes(Charset.forName("Shift_JIS")));
+        Messages m = Messages.load("en", dir);
+        assertEquals(2, m.warnings().size());
+        assertEquals("<green>Yes", m.raw("en", "convert.on"));
+        assertEquals(Messages.bundled("en").get("reload.done"), m.raw("en", "reload.done"));
+        assertEquals(Messages.bundled("ja").get("reload.done"), m.raw("ja", "reload.done"));
     }
 }

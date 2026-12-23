@@ -14,6 +14,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Kana to kanji with Google Input Tools. The service is unofficial, so every failure simply
@@ -31,18 +33,18 @@ public final class GoogleInputTools {
         }
     });
     private final Rest rest = new Rest(2, 30_000);
-    private volatile Duration timeout;
+    private final String url;
 
-    public GoogleInputTools(Duration timeout) {
-        this.timeout = timeout;
+    public GoogleInputTools() {
+        this("https://inputtools.google.com/request?itc=ja-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8&text=");
     }
 
-    public void setTimeout(Duration timeout) {
-        this.timeout = timeout;
+    GoogleInputTools(String url) {
+        this.url = url;
     }
 
-    /** Blocks for up to the timeout. Never call it on the main thread. */
-    public Optional<String> convert(String kana) {
+    /** Blocks until {@link System#nanoTime()} reaches {@code deadline} at most. Never call it on the main thread. */
+    public Optional<String> convert(String kana, long deadline) {
         String hit = cache.get(kana);
         if (hit != null) {
             return Optional.of(hit);
@@ -50,11 +52,17 @@ public final class GoogleInputTools {
         if (rest.resting(System.currentTimeMillis())) {
             return Optional.empty();
         }
+        long left = deadline - System.nanoTime();
+        if (left <= 0) {
+            return Optional.empty();
+        }
+        CompletableFuture<HttpResponse<String>> answer = null;
         try {
-            URI uri = URI.create("https://inputtools.google.com/request?itc=ja-t-i0-und&num=1&cp=0&cs=1"
-                    + "&ie=utf-8&oe=utf-8&text=" + URLEncoder.encode(kana, StandardCharsets.UTF_8));
-            HttpRequest request = HttpRequest.newBuilder(uri).timeout(timeout).GET().build();
-            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            URI uri = URI.create(url + URLEncoder.encode(kana, StandardCharsets.UTF_8));
+            HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofNanos(left)).GET().build();
+            // The timeout of a request ends with the headers; get() also covers an answer that stops halfway.
+            answer = http.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = answer.get(left, TimeUnit.NANOSECONDS);
             if (response.statusCode() != 200) {
                 rest.failed(System.currentTimeMillis());
                 return Optional.empty();
@@ -69,6 +77,10 @@ public final class GoogleInputTools {
         } catch (Exception e) {
             rest.failed(System.currentTimeMillis());
             return Optional.empty();
+        } finally {
+            if (answer != null) {
+                answer.cancel(true);
+            }
         }
     }
 

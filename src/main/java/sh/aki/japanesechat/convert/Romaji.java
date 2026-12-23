@@ -95,7 +95,9 @@ public final class Romaji {
         while (i < word.length()) {
             char c = word.charAt(i);
             if (c < 'a' || c > 'z') {
-                String p = PUNCTUATION.get(c);
+                // 3.5, 1,000, 20-30 and -5 are numbers, not punctuation.
+                boolean number = ",.-~".indexOf(c) >= 0 && isDigit(at(word, i + 1)) && (i == 0 || isDigit(word.charAt(i - 1)));
+                String p = number ? null : PUNCTUATION.get(c);
                 out.append(p != null ? p : String.valueOf(c));
                 i++;
                 continue;
@@ -139,6 +141,10 @@ public final class Romaji {
 
     private static boolean isConsonant(char c) {
         return c >= 'a' && c <= 'z' && VOWELS.indexOf(c) < 0;
+    }
+
+    private static boolean isDigit(char c) {
+        return c >= '0' && c <= '9';
     }
 
     private static char at(String s, int i) {
