@@ -21,6 +21,8 @@ Adds the Japanese reading after chat messages typed in romaji.
 <Steve> kyou ha ii tenki (今日はいい天気)
 ```
 
+<img src=".github/images/chat.jpg" width="100%" alt="Chat with the Japanese reading added">
+
 ## Features
 
 - Type as you would with a Japanese keyboard input: `konnichiha`, `minna`, `gakkou`, `ra-men`

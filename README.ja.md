@@ -21,6 +21,8 @@
 <Steve> kyou ha ii tenki (今日はいい天気)
 ```
 
+<img src=".github/images/chat.jpg" width="100%" alt="ローマ字の発言の後ろに読みが付いたチャット">
+
 ## できること
 
 - 日本語入力と同じ打ち方で読みます。`konnichiha`、`minna`、`gakkou`、`ra-men` のように打てます
