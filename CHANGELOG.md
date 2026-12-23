@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 2.0.2 - 2026-12-23
 
 - Short English messages such as `no`, `hi`, `me too` and `go home` are left alone; they were read as Japanese
 - `www` after a message is kept as it is; `sugoi www` was not converted at all because of it
