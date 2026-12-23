@@ -4,13 +4,23 @@ Adds the Japanese reading after chat messages typed in romaji.
 <Steve> kyou ha ii tenki (今日はいい天気)
 ```
 
+## How to use it
+
+### Chat in romaji
+
+Type as you would with a Japanese keyboard input: `konnichiha`, `minna`, `gakkou`, `ra-men`.
+
+### Choose for yourself
+
+![The /jp screen](https://shelf.aki.sh/media/09c7972a36a17deb58261fde95811f13ffb91704c99de15740c245ca2653b354)
+
+`/jp` shows your settings. Each player can choose whether their own messages are converted, and whether they see the conversions of others.
+
 ## Features
 
-- Type as you would with a Japanese keyboard input: `konnichiha`, `minna`, `gakkou`, `ra-men`
 - Words with capital letters, URLs and player names stay as they are. `kore OK desu` becomes これ OK です
 - A few English words in a romaji sentence are fine: `kyou no event tanoshimi` becomes 今日の event 楽しみ. Messages with more English than that are not converted
 - Chat formats from other plugins stay intact, because the reading is only added after the message
-- Players choose whether their own messages are converted, and whether they see other people's readings
 
 ## Getting started
 
