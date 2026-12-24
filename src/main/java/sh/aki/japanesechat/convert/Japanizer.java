@@ -10,6 +10,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Decides whether a chat message is romaji and turns it into hiragana.
@@ -32,12 +33,18 @@ public final class Japanizer {
     private static final Set<String> EITHER = Set.of("a", "i", "to", "so", "too", "are", "one", "take", "make", "made",
             "same", "name", "more");
 
-    /** Stay kana right after a word of the dictionary; without that word, は could come out as 葉. */
+    /**
+     * Sent in place of a word of the dictionary, so that the words around it are still read as one sentence:
+     * without it, いこう came out as 以降. Katakana is never typed and comes back as it is.
+     */
+    private static final String STAND_IN = "ヒロシ";
+
+    /** Stay kana right after a word of the dictionary when read alone, where は could come out as 葉. */
     private static final Set<String> PARTICLES = Set.of("は", "が", "を", "に", "へ", "と", "も", "の", "で", "や", "か", "ね",
             "よ", "な", "から", "まで", "より", "には", "では", "とは", "にも", "でも", "だ", "です", "だよ", "だね", "ですか", "ですね");
 
-    /** KANA: a run of converted words. WORD: Japanese that is final, from the dictionary. KEPT: as it was typed. */
-    public enum Kind { KANA, WORD, KEPT }
+    /** KANA: a run of converted words. WORD: from the dictionary. PARTICLE: right after a WORD. KEPT: as it was typed. */
+    public enum Kind { KANA, WORD, PARTICLE, KEPT }
 
     public record Part(String text, Kind kind) {
     }
@@ -49,19 +56,42 @@ public final class Japanizer {
             return join(Function.identity());
         }
 
-        /** Applies {@code convert} to the kana only, such as kana to kanji. */
+        /** Applies {@code convert} to the kana only, such as kana to kanji. It never gets a word of the dictionary. */
         public String join(Function<String, String> convert) {
             StringBuilder out = new StringBuilder();
-            Kind before = Kind.KEPT;
-            for (Part p : parts) {
-                // Japanese has no spaces between words.
-                if (!out.isEmpty() && (before == Kind.KEPT || p.kind() == Kind.KEPT)) {
+            for (int i = 0, end; i < parts.size(); i = end) {
+                end = i + 1;
+                if (!out.isEmpty()) {
                     out.append(' ');
                 }
-                out.append(p.kind() == Kind.KANA ? convert.apply(p.text()) : p.text());
-                before = p.kind();
+                if (parts.get(i).kind() == Kind.KEPT) {
+                    out.append(parts.get(i).text());
+                    continue;
+                }
+                // Japanese has no spaces between words.
+                while (end < parts.size() && parts.get(end).kind() != Kind.KEPT) {
+                    end++;
+                }
+                out.append(sentence(parts.subList(i, end), convert));
             }
             return out.toString();
+        }
+
+        private static String sentence(List<Part> parts, Function<String, String> convert) {
+            List<String> words = parts.stream().filter(p -> p.kind() == Kind.WORD).map(Part::text).toList();
+            if (!words.isEmpty() && parts.stream().anyMatch(p -> p.kind() == Kind.KANA)) {
+                String[] around = convert.apply(parts.stream().map(p -> p.kind() == Kind.WORD ? STAND_IN : p.text())
+                        .collect(Collectors.joining())).split(STAND_IN, -1);
+                if (around.length == words.size() + 1) {
+                    StringBuilder out = new StringBuilder(around[0]);
+                    for (int i = 0; i < words.size(); i++) {
+                        out.append(words.get(i)).append(around[i + 1]);
+                    }
+                    return out.toString();
+                } // else it did not come back as it was: each part alone
+            }
+            return parts.stream().map(p -> p.kind() == Kind.KANA ? convert.apply(p.text()) : p.text())
+                    .collect(Collectors.joining());
         }
     }
 
@@ -148,7 +178,7 @@ public final class Japanizer {
         if (last >= 0 && parts.get(last).kind() == Kind.KANA) {
             parts.set(last, new Part(parts.get(last).text() + kana, Kind.KANA));
         } else if (last >= 0 && parts.get(last).kind() == Kind.WORD && PARTICLES.contains(kana)) {
-            parts.add(new Part(kana, Kind.WORD));
+            parts.add(new Part(kana, Kind.PARTICLE));
         } else {
             parts.add(new Part(kana, Kind.KANA));
         }

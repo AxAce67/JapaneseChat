@@ -9,6 +9,7 @@ import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class JapanizerTest {
@@ -100,7 +101,9 @@ class JapanizerTest {
             "ha-to", "ハート", "ki", "樹", "エンダーマン", "エンダーマン", "home", "ホーム"));
 
     private static String dict(String s) {
-        return Japanizer.convert(s, Set.of("steve")::contains, WORDS).map(r -> r.join(k -> "[" + k + "]")).orElse(null);
+        // An answer without the word that stood in for them: each part is asked for alone.
+        return Japanizer.convert(s, Set.of("steve")::contains, WORDS)
+                .map(r -> r.join(k -> k.contains("ヒロシ") ? "" : "[" + k + "]")).orElse(null);
     }
 
     @Test
@@ -116,6 +119,27 @@ class JapanizerTest {
         assertEquals("エンダーマン[きた]", dict("enda-man kita"));
         assertEquals("桜城 www", dict("sakurajouwww"));
         assertEquals("steve [きて]", dict("steve kite"));
+    }
+
+    private static String kanji(String s, Map<String, String> answers) {
+        return Japanizer.convert(s, NONE, WORDS).orElseThrow().join(k -> {
+            String answer = answers.get(k);
+            assertNotNull(answer, "asked for " + k);
+            return answer;
+        });
+    }
+
+    @Test
+    void wordsAroundADictionaryWordAreReadTogether() {
+        assertEquals("桜城に行こう", kanji("sakurajou ni ikou", Map.of("ヒロシにいこう", "ヒロシに行こう")));
+        assertEquals("桜城からSAKURAまで歩く OK 桜城に", kanji("sakurajou kara sakura made aruku OK sakurajou ni",
+                Map.of("ヒロシからヒロシまであるく", "ヒロシからヒロシまで歩く")));
+        assertEquals("桜城に以降", kanji("sakurajou ni ikou", Map.of("ヒロシにいこう", "博に行こう", "いこう", "以降")),
+                "each part alone when the word did not come back");
+        assertEquals("桜城に", kanji("sakurajou ni", Map.of()), "nothing to ask for");
+        Dictionary same = new Dictionary(Map.of("hiro", "ヒロシ", "sakura", "桜"));
+        assertEquals("ヒロシと桜[だけ]", Japanizer.convert("hiro to sakura dake", NONE, same).orElseThrow()
+                .join(k -> k.replace("だけ", "[だけ]")));
     }
 
     @Test

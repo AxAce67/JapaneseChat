@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 2.2.1 - 2026-12-24
+
+- Fixed: words after one from the dictionary could get the wrong kanji. `sakurajou ni ikou` became 桜城に以降 and is now
+  桜城に行こう
+
 ## 2.2.0 - 2026-12-24
 
 - A dictionary for the server's own words: `/jp dict add sakurajou 桜城` makes the conversion write 桜城 for `sakurajou`.
