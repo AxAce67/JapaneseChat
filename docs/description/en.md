@@ -36,7 +36,7 @@ Place names, nicknames and words that keep coming out in the wrong kanji can go 
 
 ## Features
 
-- Words with capital letters, URLs and player names stay as they are. `kore OK desu` becomes これ OK です
+- Words with capital letters, URLs and player names stay as they are. `kore OK desu` becomes これ OK です. A capital at the start of a sentence, as in `Ohayou`, does not matter
 - A few English words in a romaji sentence are fine: `kyou no event tanoshimi` becomes 今日の event 楽しみ. Messages with more English than that are not converted
 - Chat formats from other plugins stay intact, because the reading is only added after the message
 
@@ -66,7 +66,7 @@ The permissions and settings are in the [README](https://github.com/AxAce67/Japa
 
 First check with `/jp` that your own messages are converted. Even then, these are left alone:
 
-- Words with capital letters. Type `ohayou`, not `Ohayou`
+- Words with capital letters. Type `ohayou`, not `OHAYOU`. Only the first letter of a sentence can be a capital
 - Words that cannot be read as romaji. `ca` and `la` do not work; type `ka` and `ra`
 - Messages with a lot of English, and short English such as `hi` or `go home`
 

@@ -45,6 +45,30 @@ class JapanizerTest {
     }
 
     @Test
+    void readsACapitalAtTheStartOfASentence() {
+        assertEquals(Optional.of("おはよう"), kana("Ohayou"));
+        assertEquals(Optional.of("おはよう！"), kana("Ohayou!"));
+        assertEquals(Optional.of("きょうはいいてんき"), kana("Kyou ha ii tenki"));
+        assertEquals(Optional.of("そう。きょうはいく"), kana("Sou. Kyou ha iku"));
+        assertEquals(Optional.of("すごい www"), kana("Sugoiwww"));
+        assertEquals("桜城に[いく]", dict("Sakurajou ni iku"));
+        assertEquals("おつかれさま", dict("Gg"));
+    }
+
+    @Test
+    void keepsOtherCapitals() {
+        assertEquals(Optional.of("きょう Tokyo にいく"), kana("kyou Tokyo ni iku"));
+        assertEquals(Optional.of("Tokyo にいく"), kana("Tokyo ni iku"));
+        assertEquals(Optional.of("Hello みんな"), kana("Hello minna"));
+        assertEquals(Optional.of("No, ちがう"), kana("No, chigau"));
+        assertEquals(Optional.of("PvP しよう"), kana("PvP shiyou"));
+        assertEquals(Optional.of("Mite, きて"), Japanizer.toKana("Mite, kite", Set.of("mite")::contains));
+        for (String s : new String[]{"Hello", "Hi", "No", "Me too", "Go home", "I like this game", "OHAYOU", "Nice", "Lol", "Tokyo", "I"}) {
+            assertEquals(Optional.empty(), kana(s), s);
+        }
+    }
+
+    @Test
     void keepsAFewUnknownWords() {
         assertEquals(Optional.of("さっきの boss つよすぎでしょ"), kana("sakki no boss tsuyosugidesyo"));
     }

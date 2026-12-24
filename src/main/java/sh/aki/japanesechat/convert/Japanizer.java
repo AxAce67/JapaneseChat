@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
  * Decides whether a chat message is romaji and turns it into hiragana.
  *
  * <p>The message is split into words. Words with capital letters, URLs and known names (players)
- * are kept as they are. Other words that are not romaji are kept too, as long as they are few
+ * are kept as they are. A capital at the start of a sentence, which phones type by themselves, does not count. Other words that are not romaji are kept too, as long as they are few
  * (at most one for every three converted words); with more of them the message is treated as English.
  * Words of the {@link Dictionary} are written as it says.
  */
@@ -32,6 +32,11 @@ public final class Japanizer {
     /** The same for words that are as likely Japanese: they only count next to one of the others. */
     private static final Set<String> EITHER = Set.of("a", "i", "to", "so", "too", "are", "one", "take", "make", "made",
             "same", "name", "more");
+
+    /** What a phone makes of the first word of a sentence. */
+    private static final Pattern FIRST_CAPITAL = Pattern.compile("[A-Z][^A-Z]*[a-z][^A-Z]*");
+    /** The English spelling of place names, which would be read as ときょ and so on. */
+    private static final Set<String> PLACES = Set.of("tokyo", "kyoto", "osaka", "kobe");
 
     /**
      * Sent in place of a word of the dictionary, so that the words around it are still read as one sentence:
@@ -117,7 +122,8 @@ public final class Japanizer {
         }
         Token[] tokens = new Token[words.length];
         for (int i = 0; i < words.length; i++) {
-            tokens[i] = read(words[i], i > 0 && i < words.length - 1, keep);
+            boolean starts = i == 0 || words[i - 1].matches(".*[.!?]");
+            tokens[i] = read(starts ? withoutCapital(words[i], keep, dictionary) : words[i], i > 0 && i < words.length - 1, keep);
         }
         List<Part> parts = new ArrayList<>();
         int converted = 0;
@@ -182,6 +188,19 @@ public final class Japanizer {
         } else {
             parts.add(new Part(kana, Kind.KANA));
         }
+    }
+
+    /** The word in lower case if it is Japanese with a capital at its start; anything else as it was typed. */
+    private static String withoutCapital(String word, Predicate<String> keep, Dictionary dictionary) {
+        String lower = word.toLowerCase(Locale.ROOT);
+        if (!FIRST_CAPITAL.matcher(word).matches() || isKept(lower, keep)) {
+            return word;
+        }
+        String bare = lower.replaceAll("[^a-z]", "");
+        if (dictionary.knows(bare)) {
+            return lower;
+        }
+        return ENGLISH.contains(bare) || PLACES.contains(bare) || read(lower, false, keep).kana() == null ? word : lower;
     }
 
     private static Token read(String word, boolean between, Predicate<String> keep) {

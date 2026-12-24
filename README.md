@@ -26,7 +26,7 @@ Adds the Japanese reading after chat messages typed in romaji.
 ## Features
 
 - Type as you would with a Japanese keyboard input: `konnichiha`, `minna`, `gakkou`, `ra-men`
-- Words with capital letters, URLs and player names stay as they are. `kore OK desu` becomes これ OK です
+- Words with capital letters, URLs and player names stay as they are. `kore OK desu` becomes これ OK です. A capital at the start of a sentence, as in `Ohayou`, does not matter
 - A few English words in a romaji sentence are fine: `kyou no event tanoshimi` becomes 今日の event 楽しみ. Messages with more English than that are not converted
 - Chat formats from other plugins stay intact, because the reading is only added after the message
 - Place names, nicknames and words that come out in the wrong kanji can go into a dictionary of your own

@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 2.3.0 - 2026-12-25
+
+- A capital letter at the start of a sentence no longer stops the conversion: `Ohayou` becomes おはよう, as `ohayou` does.
+  Phones type that capital by themselves. `OK`, names such as `Tokyo` and short English such as `No` stay as they are
+
 ## 2.2.1 - 2026-12-24
 
 - Fixed: words after one from the dictionary could get the wrong kanji. `sakurajou ni ikou` became 桜城に以降 and is now
