@@ -61,6 +61,9 @@ The permissions and settings are in the [README](https://github.com/AxAce67/Japa
 - Paper 1.18.2 to 26.3, or a fork such as Purpur. It does not run on Spigot or Folia
 - Java 17 or newer (whatever your Paper version needs)
 - Messages are in English and Japanese, in the language of each player's game
+
+### Connections to other sites
+
 - Sends anonymous usage statistics (server version, number of players and the like) to [bStats](https://bstats.org). To turn it off, set `enabled: false` in `plugins/bStats/config.yml`
 
 This plugin used to be called JapanizeChat. When updating from 1.x, delete the old jar. Your settings are carried over, but the permissions are now `japanesechat.*`.
