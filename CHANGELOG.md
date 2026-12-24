@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 2.1.0 - 2026-12-24
 
 - New look for the chat: a mark shows whether something worked, help is easier to read, and commands can be clicked
 - `/jp` shows your two switches with a button to change each
