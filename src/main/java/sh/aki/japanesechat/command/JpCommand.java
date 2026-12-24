@@ -28,8 +28,9 @@ public final class JpCommand implements TabExecutor {
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
             case "" -> {
+                header(sender);
                 status(sender);
-                help(sender);
+                commands(sender);
             }
             case "help" -> help(sender);
             case "on", "off" -> {
@@ -87,13 +88,23 @@ public final class JpCommand implements TabExecutor {
             PlayerSettings.Choice c = plugin.settings().get(p.getUniqueId());
             Messages m = plugin.messages();
             m.send(p, "status", m.get(p, c.convert() ? "state.on" : "state.off"),
-                    m.get(p, c.view() ? "state.on" : "state.off"));
+                    m.get(p, c.view() ? "state.on" : "state.off"),
+                    m.get(p, c.convert() ? "button.off" : "button.on", c.convert() ? "off" : "on"),
+                    m.get(p, c.view() ? "button.off" : "button.on", c.view() ? "view off" : "view on"));
         }
     }
 
     private void help(CommandSender sender) {
+        header(sender);
+        commands(sender);
+    }
+
+    private void header(CommandSender sender) {
+        plugin.messages().send(sender, "help.header", version());
+    }
+
+    private void commands(CommandSender sender) {
         Messages m = plugin.messages();
-        m.send(sender, "help.header", version());
         List.of("on", "off", "view").forEach(k -> m.send(sender, "help." + k));
         if (sender.hasPermission(JapaneseChatPlugin.ADMIN)) {
             List.of("test", "reload").forEach(k -> m.send(sender, "help." + k));

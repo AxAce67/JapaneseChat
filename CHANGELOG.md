@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- New look for the chat: a mark shows whether something worked, help is easier to read, and commands can be clicked
+- `/jp` shows your two switches with a button to change each
+
 ## 2.0.2 - 2026-12-23
 
 - Short English messages such as `no`, `hi`, `me too` and `go home` are left alone; they were read as Japanese
