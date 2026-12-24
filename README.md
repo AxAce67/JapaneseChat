@@ -29,6 +29,7 @@ Adds the Japanese reading after chat messages typed in romaji.
 - Words with capital letters, URLs and player names stay as they are. `kore OK desu` becomes これ OK です
 - A few English words in a romaji sentence are fine: `kyou no event tanoshimi` becomes 今日の event 楽しみ. Messages with more English than that are not converted
 - Chat formats from other plugins stay intact, because the reading is only added after the message
+- Place names, nicknames and words that come out in the wrong kanji can go into a dictionary of your own
 - Players choose whether their own messages are converted, and whether they see other people's readings
 
 ## Getting started
@@ -47,11 +48,30 @@ Adds the Japanese reading after chat messages typed in romaji.
 | `/jp` | `japanesechat.use` | Your settings and help |
 | `/jp on`, `/jp off` | `japanesechat.use` | Convert your own messages or not |
 | `/jp view [on\|off]` | `japanesechat.use` | Show conversions of other players' messages or not |
+| `/jp dict [page]` | `japanesechat.dictionary` | The words of the dictionary |
+| `/jp dict add <reading> <word>` | `japanesechat.dictionary` | Add a word, or change how it is written |
+| `/jp dict remove <reading>` | `japanesechat.dictionary` | Remove a word |
 | `/jp test <text>` | `japanesechat.admin` | Try a conversion (also from the console) |
 | `/jp reload` | `japanesechat.admin` | Reload config and messages |
 
 `japanesechat.use` is granted to everyone (only players with it have their messages converted),
-`japanesechat.admin` to operators. Player choices are saved with the player data.
+`japanesechat.admin` and `japanesechat.dictionary` to operators. Player choices are saved with the player data.
+
+## Words of your own
+
+Place names, nicknames and words that keep coming out in the wrong kanji can go into the server's dictionary.
+
+```
+/jp dict add sakurajou 桜城
+<Steve> sakurajou ni iku (桜城に行く)
+```
+
+- A reading is one word of romaji or kana. Spellings such as `syou` and `shou` count as the same reading
+- It is found with more after it too, as in `sakurajouni`. Readings of one or two kana only count as a word of their own
+- Words that are not romaji, such as `gg`, can be added as well
+- Words from the dictionary are not sent to Google
+
+The words are kept in `plugins/JapaneseChat/dictionary.yml`. You can also edit it and run `/jp reload`.
 
 ## Configuration
 

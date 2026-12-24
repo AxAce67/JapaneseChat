@@ -29,6 +29,7 @@
 - 大文字の入った単語、URL、プレイヤー名はそのままです。`kore OK desu` は「これ OK です」になります
 - ローマ字の文に英単語が少し混ざっていても読めます。`kyou no event tanoshimi` は「今日の event 楽しみ」になります。英単語のほうが多い発言は変換しません
 - 他のプラグインで変えたチャットの見た目は崩れません。発言の後ろに足すだけです
+- 地名やあだ名、いつも違う漢字になる言葉を、サーバーの辞書に入れられます
 - 自分の発言を変換するか、他の人の変換を見るかを、プレイヤーが選べます
 
 ## はじめ方
@@ -47,11 +48,30 @@
 | `/jp` | `japanesechat.use` | 自分の設定とヘルプ |
 | `/jp on`、`/jp off` | `japanesechat.use` | 自分の発言を変換する・しない |
 | `/jp view [on\|off]` | `japanesechat.use` | 他の人の発言の変換を表示する・しない |
+| `/jp dict [ページ]` | `japanesechat.dictionary` | 辞書の一覧 |
+| `/jp dict add <読み> <言葉>` | `japanesechat.dictionary` | 言葉を辞書に入れる、書き方を変える |
+| `/jp dict remove <読み>` | `japanesechat.dictionary` | 辞書から消す |
 | `/jp test <文章>` | `japanesechat.admin` | 変換を試す（コンソールからも可） |
 | `/jp reload` | `japanesechat.admin` | 設定とメッセージを再読み込み |
 
-`japanesechat.use` は全員（この権限があるプレイヤーの発言だけが変換されます）、`japanesechat.admin` は OP
+`japanesechat.use` は全員（この権限があるプレイヤーの発言だけが変換されます）、`japanesechat.admin` と `japanesechat.dictionary` は OP
 に付きます。プレイヤーの選択はプレイヤーデータに保存されます。
+
+## 辞書に言葉を入れる
+
+地名やあだ名、いつも違う漢字になる言葉は、サーバーの辞書に入れておけます。
+
+```
+/jp dict add sakurajou 桜城
+<Steve> sakurajou ni iku (桜城に行く)
+```
+
+- 読みは、ローマ字かひらがなで 1 語です。`syou` と `shou` のような打ち方の違いは、同じ読みとして扱います
+- `sakurajouni` のように、後ろに言葉が続いていても見つけます。ひらがなで 1、2 文字の読みは、1 語だけで打ったときに使います
+- `gg` のような、ローマ字ではない言葉も入れられます
+- 辞書の言葉は Google に送りません
+
+言葉は `plugins/JapaneseChat/dictionary.yml` に保存します。直接書き換えて `/jp reload` でも反映できます。
 
 ## 設定
 

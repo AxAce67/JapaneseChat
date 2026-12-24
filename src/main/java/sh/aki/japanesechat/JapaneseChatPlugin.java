@@ -9,6 +9,7 @@ import sh.aki.japanesechat.chat.ChatListener;
 import sh.aki.japanesechat.chat.PlayerSettings;
 import sh.aki.japanesechat.command.JpCommand;
 import sh.aki.japanesechat.config.PluginConfig;
+import sh.aki.japanesechat.config.WordFile;
 import sh.aki.japanesechat.convert.GoogleInputTools;
 import sh.aki.japanesechat.i18n.Messages;
 
@@ -25,10 +26,12 @@ public final class JapaneseChatPlugin extends JavaPlugin {
 
     public static final String USE = "japanesechat.use";
     public static final String ADMIN = "japanesechat.admin";
+    public static final String DICTIONARY = "japanesechat.dictionary";
 
     private volatile PluginConfig config;
     private volatile Messages messages;
     private GoogleInputTools kanji;
+    private WordFile words;
     private PlayerSettings settings;
     private ChatListener chat;
 
@@ -36,6 +39,7 @@ public final class JapaneseChatPlugin extends JavaPlugin {
     public void onEnable() {
         kanji = new GoogleInputTools();
         moveOldDataFolder();
+        words = new WordFile(getDataFolder().toPath().resolve("dictionary.yml"));
         if (!load()) {
             getServer().getPluginManager().disablePlugin(this);
             return;
@@ -65,6 +69,8 @@ public final class JapaneseChatPlugin extends JavaPlugin {
             Messages loaded = Messages.load(parsed.language(), getDataFolder().toPath().resolve("lang"));
             parsed.warnings().forEach(w -> getLogger().warning("config.yml: " + w));
             loaded.warnings().forEach(getLogger()::warning);
+            words.load();
+            words.warnings().forEach(w -> getLogger().warning("dictionary.yml: " + w));
             config = parsed;
             messages = loaded;
             if (settings != null) {
@@ -107,7 +113,7 @@ public final class JapaneseChatPlugin extends JavaPlugin {
 
     /** Mistakes found in the files when they were last loaded. */
     public int warnings() {
-        return config.warnings().size() + messages.warnings().size();
+        return config.warnings().size() + messages.warnings().size() + words.warnings().size();
     }
 
     public PluginConfig config() {
@@ -120,6 +126,10 @@ public final class JapaneseChatPlugin extends JavaPlugin {
 
     public GoogleInputTools kanji() {
         return kanji;
+    }
+
+    public WordFile words() {
+        return words;
     }
 
     public PlayerSettings settings() {

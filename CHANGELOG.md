@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 2.2.0 - unreleased
+
+- A dictionary for the server's own words: `/jp dict add sakurajou 桜城` makes the conversion write 桜城 for `sakurajou`.
+  Place names, nicknames and words that came out in the wrong kanji can be set this way, also ones that are not romaji,
+  such as `gg`
+- `/jp dict` lists the words with buttons to change and remove them. The new permission `japanesechat.dictionary` lets
+  someone keep the dictionary without the other admin commands
+- Words from the dictionary are not sent to Google
+
 ## 2.1.0 - 2026-12-24
 
 - New look for the chat: a mark shows whether something worked, help is easier to read, and commands can be clicked

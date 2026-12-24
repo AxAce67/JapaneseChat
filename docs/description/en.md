@@ -16,6 +16,20 @@ Type as you would with a Japanese keyboard input: `konnichiha`, `minna`, `gakkou
 
 `/jp` shows your settings. Each player can choose whether their own messages are converted, and whether they see the conversions of others.
 
+### Words of your own
+
+Place names, nicknames and words that keep coming out in the wrong kanji can go into the server's dictionary.
+
+```
+/jp dict add sakurajou 桜城
+<Steve> sakurajou ni iku (桜城に行く)
+```
+
+- A reading is one word of romaji or kana. Spellings such as `syou` and `shou` count as the same reading
+- It is found with more after it too, as in `sakurajouni`. Readings of one or two kana only count as a word of their own
+- Words that are not romaji, such as `gg`, can be added as well
+- Words from the dictionary are not sent to Google
+
 ## Features
 
 - Words with capital letters, URLs and player names stay as they are. `kore OK desu` becomes これ OK です
@@ -36,6 +50,7 @@ Type as you would with a Japanese keyboard input: `konnichiha`, `minna`, `gakkou
 | `/jp` | Your settings and help |
 | `/jp on`, `/jp off` | Convert your own messages or not |
 | `/jp view [on\|off]` | Show other people's readings or not |
+| `/jp dict` | The dictionary: list, add and remove (admins) |
 | `/jp test <text>` | Try a conversion (admins) |
 | `/jp reload` | Read the settings again (admins) |
 

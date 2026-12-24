@@ -9,7 +9,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PLUGIN_JAR="$(ls "$ROOT"/build/libs/JapaneseChat-*.jar 2>/dev/null | head -1)"
+PLUGIN_JAR="$(ls -t "$ROOT"/build/libs/JapaneseChat-*.jar 2>/dev/null | head -1)"
 UA="JapaneseChat-smoke-test"
 JAVA="${JAVA:-java}"
 PORT=25612
@@ -85,6 +85,8 @@ for V in "$@"; do
   else
     for c in "jp" "jp help" "jp on" "jp view" "jp nope" "jp test konnichiha" "jp test kyou ha ii tenki" \
       "jp test hello world" \
+      "jp dict" "jp dict add sakurajou 桜城" "jp dict add gg おつかれさま" "jp dict add gg お疲れ" "jp dict" \
+      "jp test kyou sakurajouni iku" "jp test gg" "jp dict remove gg" "jp dict remove nai" "jp dict add a.b x" \
       "jp test sakki no boss tsuyosugidesyo" "jp reload"; do send "$c"; done
     sleep 3
   fi
@@ -105,6 +107,14 @@ for V in "$@"; do
     grep -qE 'kyou ha ii tenki → .+ [0-9]+ ms' "$log" || result="FAIL: sentence not converted"
     grep -q 'hello world → not converted' "$log" || result="FAIL: English was converted"
     grep -qE 'sakki no boss tsuyosugidesyo → .* boss ' "$log" || result="FAIL: mixed message"
+    grep -q 'The dictionary is empty' "$log" || result="FAIL: empty dictionary"
+    grep -qE 'sakurajouni iku → (今日|きょう).*桜城に(行く|いく)' "$log" || result="FAIL: dictionary word not used"
+    grep -q 'gg is now written as お疲れ instead of おつかれさま' "$log" || result="FAIL: dictionary word not changed"
+    grep -q 'gg → お疲れ' "$log" || result="FAIL: word that is not romaji"
+    grep -q 'Removed gg → お疲れ' "$log" || result="FAIL: dictionary word not removed"
+    grep -q 'nai is not in the dictionary' "$log" || result="FAIL: unknown dictionary word"
+    grep -q 'must be one word of romaji' "$log" || result="FAIL: bad reading taken"
+    grep -q 'sakurajou: 桜城' "$DIR/plugins/JapaneseChat/dictionary.yml" || result="FAIL: dictionary not saved"
     grep -q 'Only players can do that' "$log" || result="FAIL: console on/view"
     grep -q 'There is no command /jp' "$log" || result="FAIL: unknown subcommand"
     grep -q 'Reloaded' "$log" || result="FAIL: reload"

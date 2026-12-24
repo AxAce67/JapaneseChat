@@ -2,11 +2,14 @@ package sh.aki.japanesechat.convert;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class JapanizerTest {
 
@@ -91,6 +94,51 @@ class JapanizerTest {
         }
         assertEquals(Optional.of("あれ？"), kana("are?"));
         assertEquals(Optional.of("めがいたい"), kana("me ga itai"));
+    }
+
+    private static final Dictionary WORDS = new Dictionary(Map.of("sakurajou", "桜城", "sakura", "SAKURA", "gg", "おつかれさま",
+            "ha-to", "ハート", "ki", "樹", "エンダーマン", "エンダーマン", "home", "ホーム"));
+
+    private static String dict(String s) {
+        return Japanizer.convert(s, Set.of("steve")::contains, WORDS).map(r -> r.join(k -> "[" + k + "]")).orElse(null);
+    }
+
+    @Test
+    void dictionaryWordsAreWrittenAsTheServerSays() {
+        assertEquals("桜城に[いく]", dict("sakurajou ni iku"));
+        assertEquals("[きょう]桜城に[いく]", dict("kyou sakurajouni iku"));
+        assertEquals("[きょう]桜城で", dict("kyou sakura jou de"), "the longest reading, over words, in any spelling");
+        assertEquals("SAKURAが[きれい]", dict("sakuraga kirei"), "ki is not a word of its own here");
+        assertEquals("樹を[きる]", dict("ki o kiru"));
+        assertEquals("桜城[！]", dict("sakurajou!"));
+        assertEquals("桜城は[どこ？]", dict("sakurajou wa doko?"));
+        assertEquals("[あさくらい]", dict("asa kurai"), "only from the start of a word");
+        assertEquals("エンダーマン[きた]", dict("enda-man kita"));
+        assertEquals("桜城 www", dict("sakurajouwww"));
+        assertEquals("steve [きて]", dict("steve kite"));
+    }
+
+    @Test
+    void dictionaryWordsNeedNotBeRomaji() {
+        assertEquals("おつかれさま", dict("gg"));
+        assertEquals("おつかれさま！", dict("gg!"));
+        assertEquals("[みんな]おつかれさま", dict("minna gg"));
+        assertEquals("ホーム", dict("home"));
+        assertNull(dict("hello world"));
+        assertNull(dict("i like this game"));
+    }
+
+    @Test
+    void dictionaryKeepsOneEntryPerReading() {
+        Dictionary d = Dictionary.EMPTY.with("syouta", "翔太").with("shouta", "正太");
+        assertEquals(Map.of("shouta", "正太"), d.entries());
+        assertEquals("shouta", d.same("しょうた"));
+        assertEquals("shouta", d.same("ショウタ"));
+        assertEquals(Map.of(), d.without("shouta").entries());
+        for (String s : new String[]{"", "a b", "漢字", "a.b", "123", "x".repeat(33)}) {
+            assertFalse(Dictionary.validReading(s), s);
+        }
+        assertFalse(Dictionary.validWord("§aX"));
     }
 
     @Test

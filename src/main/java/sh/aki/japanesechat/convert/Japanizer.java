@@ -1,6 +1,7 @@
 package sh.aki.japanesechat.convert;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -16,6 +17,7 @@ import java.util.regex.Pattern;
  * <p>The message is split into words. Words with capital letters, URLs and known names (players)
  * are kept as they are. Other words that are not romaji are kept too, as long as they are few
  * (at most one for every three converted words); with more of them the message is treated as English.
+ * Words of the {@link Dictionary} are written as it says.
  */
 public final class Japanizer {
 
@@ -30,8 +32,14 @@ public final class Japanizer {
     private static final Set<String> EITHER = Set.of("a", "i", "to", "so", "too", "are", "one", "take", "make", "made",
             "same", "name", "more");
 
-    /** A run of converted words, or a word kept as written. */
-    public record Part(String text, boolean japanese) {
+    /** Stay kana right after a word of the dictionary; without that word, は could come out as 葉. */
+    private static final Set<String> PARTICLES = Set.of("は", "が", "を", "に", "へ", "と", "も", "の", "で", "や", "か", "ね",
+            "よ", "な", "から", "まで", "より", "には", "では", "とは", "にも", "でも", "だ", "です", "だよ", "だね", "ですか", "ですね");
+
+    /** KANA: a run of converted words. WORD: Japanese that is final, from the dictionary. KEPT: as it was typed. */
+    public enum Kind { KANA, WORD, KEPT }
+
+    public record Part(String text, Kind kind) {
     }
 
     /** The converted message as parts. Converted words next to each other form one part. */
@@ -41,17 +49,24 @@ public final class Japanizer {
             return join(Function.identity());
         }
 
-        /** Applies {@code convert} to the Japanese parts only, such as kana to kanji. */
+        /** Applies {@code convert} to the kana only, such as kana to kanji. */
         public String join(Function<String, String> convert) {
             StringBuilder out = new StringBuilder();
+            Kind before = Kind.KEPT;
             for (Part p : parts) {
-                if (!out.isEmpty()) {
+                // Japanese has no spaces between words.
+                if (!out.isEmpty() && (before == Kind.KEPT || p.kind() == Kind.KEPT)) {
                     out.append(' ');
                 }
-                out.append(p.japanese() ? convert.apply(p.text()) : p.text());
+                out.append(p.kind() == Kind.KANA ? convert.apply(p.text()) : p.text());
+                before = p.kind();
             }
             return out.toString();
         }
+    }
+
+    /** One typed word. {@code kana} is null for one that stays as it is. */
+    private record Token(String text, String kana, String laughter, boolean unknown) {
     }
 
     private Japanizer() {
@@ -59,58 +74,113 @@ public final class Japanizer {
 
     /** @param keep words to leave unchanged, compared in lower case (for example player names) */
     public static Optional<Result> convert(String message, Predicate<String> keep) {
+        return convert(message, keep, Dictionary.EMPTY);
+    }
+
+    public static Optional<Result> convert(String message, Predicate<String> keep, Dictionary dictionary) {
         if (message == null || message.isBlank() || !message.chars().allMatch(c -> c >= 0x20 && c < 0x7F)) {
             return Optional.empty();
         }
         String[] words = message.strip().split("\\s+");
-        if (english(words)) {
+        if (english(words, dictionary)) {
             return Optional.empty();
+        }
+        Token[] tokens = new Token[words.length];
+        for (int i = 0; i < words.length; i++) {
+            tokens[i] = read(words[i], i > 0 && i < words.length - 1, keep);
         }
         List<Part> parts = new ArrayList<>();
         int converted = 0;
         int unknown = 0;
-        for (int i = 0; i < words.length; i++) {
-            String word = words[i];
-            String lower = word.toLowerCase(Locale.ROOT);
-            boolean keepWord = !word.equals(lower) || URL.matcher(word).matches() || isKept(lower, keep)
-                    || word.chars().noneMatch(Character::isLetter);
-            String laughter = null;
-            if (!keepWord) {
-                Matcher m = LAUGHTER.matcher(word);
-                if (m.matches() && m.group(1) == null) {
-                    keepWord = true;
-                } else if (m.matches() && m.group(2).length() > 1) {
-                    String stem = Romaji.toKana(m.group(1));
-                    if (stem != null && stem.length() > 1) { // not "aww"
-                        word = m.group(1);
-                        laughter = m.group(2);
-                    }
+        for (int i = 0; i < tokens.length; i++) {
+            Token t = tokens[i];
+            if (t.kana() == null) {
+                String word = t.unknown() ? asTyped(t.text(), dictionary) : null;
+                if (word != null) {
+                    converted++;
+                    parts.add(new Part(word, Kind.WORD));
+                } else {
+                    unknown += t.unknown() ? 1 : 0;
+                    parts.add(new Part(t.text(), Kind.KEPT));
                 }
-            }
-            String kana = keepWord ? null : particle(word, i > 0 && i < words.length - 1);
-            if (kana == null) {
-                if (!keepWord) {
-                    unknown++;
-                }
-                parts.add(new Part(word, false));
                 continue;
             }
-            converted++;
-            int last = parts.size() - 1;
-            if (last >= 0 && parts.get(last).japanese()) {
-                // Japanese has no spaces between words.
-                parts.set(last, new Part(parts.get(last).text() + kana, true));
-            } else {
-                parts.add(new Part(kana, true));
+            // The words from here on that are read together, and where each of them ends.
+            StringBuilder run = new StringBuilder();
+            Set<Integer> ends = new HashSet<>();
+            int last = i;
+            for (int k = i; k < tokens.length && tokens[k].kana() != null; k++) {
+                run.append(tokens[k].kana());
+                ends.add(run.length());
+                last = k;
+                if (tokens[k].laughter() != null) {
+                    break;
+                }
             }
-            if (laughter != null) {
-                parts.add(new Part(laughter, false));
+            Dictionary.Hit hit = dictionary.find(run.toString(), n -> ends.contains(n) || !Character.isLetter(run.charAt(n)));
+            if (hit == null) {
+                converted++;
+                add(parts, t.kana());
+            } else {
+                parts.add(new Part(hit.word(), Kind.WORD));
+                int read = 0;
+                while (read < hit.length()) {
+                    converted++;
+                    read += tokens[i++].kana().length();
+                }
+                t = tokens[--i];
+                if (read > hit.length()) {
+                    add(parts, run.substring(hit.length(), read));
+                }
+            }
+            if (t.laughter() != null) {
+                parts.add(new Part(t.laughter(), Kind.KEPT));
             }
         }
         if (converted == 0 || unknown * 3 > converted) {
             return Optional.empty();
         }
         return Optional.of(new Result(List.copyOf(parts)));
+    }
+
+    private static void add(List<Part> parts, String kana) {
+        int last = parts.size() - 1;
+        if (last >= 0 && parts.get(last).kind() == Kind.KANA) {
+            parts.set(last, new Part(parts.get(last).text() + kana, Kind.KANA));
+        } else if (last >= 0 && parts.get(last).kind() == Kind.WORD && PARTICLES.contains(kana)) {
+            parts.add(new Part(kana, Kind.WORD));
+        } else {
+            parts.add(new Part(kana, Kind.KANA));
+        }
+    }
+
+    private static Token read(String word, boolean between, Predicate<String> keep) {
+        String lower = word.toLowerCase(Locale.ROOT);
+        if (!word.equals(lower) || URL.matcher(word).matches() || isKept(lower, keep)
+                || word.chars().noneMatch(Character::isLetter)) {
+            return new Token(word, null, null, false);
+        }
+        String laughter = null;
+        Matcher m = LAUGHTER.matcher(word);
+        if (m.matches() && m.group(1) == null) {
+            return new Token(word, null, null, false);
+        }
+        if (m.matches() && m.group(2).length() > 1) {
+            String stem = Romaji.toKana(m.group(1));
+            if (stem != null && stem.length() > 1) { // not "aww"
+                word = m.group(1);
+                laughter = m.group(2);
+            }
+        }
+        String kana = particle(word, between);
+        return new Token(word, kana, laughter, kana == null);
+    }
+
+    /** A word such as "gg" from the dictionary, also with punctuation after it, or null. */
+    private static String asTyped(String word, Dictionary dictionary) {
+        String bare = word.replaceFirst("[^a-z0-9]+$", "");
+        String found = dictionary.asTyped(bare);
+        return found == null ? dictionary.asTyped(word) : found + Romaji.toKana(word.substring(bare.length()));
     }
 
     /** Kana for one word. The particles wa, o and e are written は, を and へ. */
@@ -129,11 +199,13 @@ public final class Japanizer {
         return keep.test(lower) || keep.test(end) || keep.test(end.replaceFirst("^[^a-z0-9_]+", ""));
     }
 
-    private static boolean english(String[] words) {
+    private static boolean english(String[] words, Dictionary dictionary) {
         boolean sure = false;
         for (String word : words) {
             String bare = word.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
-            if (ENGLISH.contains(bare)) {
+            if (!bare.isEmpty() && dictionary.knows(bare)) {
+                return false;
+            } else if (ENGLISH.contains(bare)) {
                 sure = true;
             } else if (!bare.isEmpty() && !EITHER.contains(bare)) {
                 return false;

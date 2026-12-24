@@ -2,14 +2,14 @@ name: JapaneseChat
 version: '${version}'
 main: sh.aki.japanesechat.JapaneseChatPlugin
 api-version: '1.18'
-description: Adds the Japanese reading of romaji chat messages, with optional kanji.
+description: Adds the Japanese text, with kanji, to chat typed in romaji.
 authors: [AxAce67]
 website: https://github.com/AxAce67/JapaneseChat
 
 commands:
   jp:
     description: JapaneseChat settings
-    usage: /jp [on|off|view|help]
+    usage: /jp [on|off|view|dict|help]
     aliases: [japanesechat]
     permission: japanesechat.use
 
@@ -17,8 +17,12 @@ permissions:
   japanesechat.use:
     description: Messages are converted, and /jp can be used.
     default: true
+  japanesechat.dictionary:
+    description: /jp dict, the words the server adds to the conversion.
+    default: op
   japanesechat.admin:
-    description: /jp test and /jp reload.
+    description: /jp test, /jp reload and /jp dict.
     default: op
     children:
       japanesechat.use: true
+      japanesechat.dictionary: true
