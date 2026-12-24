@@ -4,7 +4,7 @@
 
 # JapaneseChat
 
-Adds the Japanese reading, with kanji, to chat typed in romaji (Minecraft, Paper / Purpur)
+Adds the Japanese text, with kanji, to chat typed in romaji (Minecraft plugin, Paper / Purpur)
 
 [![build](https://img.shields.io/github/actions/workflow/status/AxAce67/JapaneseChat/ci.yml?branch=main&label=build)](https://github.com/AxAce67/JapaneseChat/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/AxAce67/JapaneseChat?include_prereleases&label=release)](https://github.com/AxAce67/JapaneseChat/releases) [![license](https://img.shields.io/github/license/AxAce67/JapaneseChat)](LICENSE)<br>
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.18.2%E2%80%9326.3-62B47A) ![server](https://img.shields.io/badge/server-Paper%20%7C%20Purpur-1E88E5) ![Java](https://img.shields.io/badge/Java-17%2B-E76F00)

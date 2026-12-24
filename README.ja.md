@@ -4,7 +4,7 @@
 
 # JapaneseChat
 
-ローマ字のチャットに、漢字まじりの読みを付けます（Minecraft / Paper・Purpur 用）
+ローマ字のチャットに、漢字を使った日本語を添える（Minecraft プラグイン、Paper / Purpur）
 
 [![build](https://img.shields.io/github/actions/workflow/status/AxAce67/JapaneseChat/ci.yml?branch=main&label=build)](https://github.com/AxAce67/JapaneseChat/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/AxAce67/JapaneseChat?include_prereleases&label=release)](https://github.com/AxAce67/JapaneseChat/releases) [![license](https://img.shields.io/github/license/AxAce67/JapaneseChat)](LICENSE)<br>
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.18.2%E2%80%9326.3-62B47A) ![server](https://img.shields.io/badge/server-Paper%20%7C%20Purpur-1E88E5) ![Java](https://img.shields.io/badge/Java-17%2B-E76F00)
