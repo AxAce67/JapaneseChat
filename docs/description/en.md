@@ -4,6 +4,8 @@ Adds the Japanese reading after chat messages typed in romaji.
 <Steve> kyou ha ii tenki (今日はいい天気)
 ```
 
+![Type in romaji and the Japanese follows](../images/chat.webp)
+
 ## How to use it
 
 ### Chat in romaji
@@ -12,11 +14,13 @@ Type as you would with a Japanese keyboard input: `konnichiha`, `minna`, `gakkou
 
 ### Choose for yourself
 
-![The /jp screen](https://shelf.aki.sh/media/09c7972a36a17deb58261fde95811f13ffb91704c99de15740c245ca2653b354)
+![The /jp screen](../images/settings.webp)
 
 `/jp` shows your settings. Each player can choose whether their own messages are converted, and whether they see the conversions of others.
 
 ### Words of your own
+
+![The list from /jp dict](../images/dictionary.webp)
 
 Place names, nicknames and words that keep coming out in the wrong kanji can go into the server's dictionary.
 
