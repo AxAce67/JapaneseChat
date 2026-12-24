@@ -60,6 +60,34 @@ Place names, nicknames and words that keep coming out in the wrong kanji can go 
 
 The permissions and settings are in the [README](https://github.com/AxAce67/JapaneseChat#readme).
 
+## Troubleshooting
+
+### No Japanese is added
+
+First check with `/jp` that your own messages are converted. Even then, these are left alone:
+
+- Words with capital letters. Type `ohayou`, not `Ohayou`
+- Words that cannot be read as romaji. `ca` and `la` do not work; type `ka` and `ra`
+- Messages with a lot of English, and short English such as `hi` or `go home`
+
+Admins can try a message with `/jp test <text>`.
+
+### The reading stays in kana, without kanji
+
+This happens when Google does not answer within 2 seconds. After failing twice in a row, the plugin waits about 30 seconds before it tries again. If you never get kanji, check that the server can connect to `inputtools.google.com` and that `kanji.enabled` is `true`.
+
+### The kanji are wrong
+
+Words with the same reading can be mixed up. Add the ones that are always wrong to the dictionary with `/jp dict add <reading> <word>`.
+
+### I am the only one who cannot see other people's readings
+
+Turn them on with `/jp view on`.
+
+### Nothing is added when another chat plugin is installed
+
+It does not work with plugins that cancel the message and send it again themselves. Please tell us which plugin it is on [GitHub](https://github.com/AxAce67/JapaneseChat/issues).
+
 ## Requirements
 
 - Paper 1.18.2 to 26.3, or a fork such as Purpur. It does not run on Spigot or Folia
