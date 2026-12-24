@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
-## 2.2.0 - unreleased
+## 2.2.0 - 2026-12-24
 
 - A dictionary for the server's own words: `/jp dict add sakurajou 桜城` makes the conversion write 桜城 for `sakurajou`.
   Place names, nicknames and words that came out in the wrong kanji can be set this way, also ones that are not romaji,
