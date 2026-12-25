@@ -80,6 +80,7 @@
 | 項目 | 初期設定 | 内容 |
 |---|---|---|
 | `language` | `auto` | メッセージの言語。`auto` はプレイヤーのゲームの言語 |
+| `update-check` | `true` | 新しい版が出たことを、管理者とコンソールに知らせる |
 | `kanji.enabled` | `true` | 漢字に直す。`false` ならひらがなだけで、Google には何も送らない |
 | `kanji.timeout-ms` | `2000` | Google の返事を待つ時間（ミリ秒） |
 | `format` | `" <gray>(<converted>)"` | 発言の後ろに付ける形（MiniMessage） |
@@ -110,6 +111,7 @@
 - Java 17 以降（使う Paper のバージョンが必要とするもの）
 - メッセージは日本語と英語。プレイヤーのゲームの言語に合わせます
 - サーバーのバージョンや人数などの統計を、匿名で [bStats](https://bstats.org) に送ります。止めるには `plugins/bStats/config.yml` で `enabled: false` にします
+- 新しい版があるかを、1 日 2 回 [CraftShelf](https://shelf.aki.sh) に問い合わせます。送るのは、このプラグインと Minecraft のバージョンだけです。止めるには `config.yml` で `update-check: false` にします
 
 ## ビルド
 

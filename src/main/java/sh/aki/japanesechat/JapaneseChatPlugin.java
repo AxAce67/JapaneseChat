@@ -54,6 +54,7 @@ public final class JapaneseChatPlugin extends JavaPlugin {
         PluginCommand jp = Objects.requireNonNull(getCommand("jp"));
         jp.setExecutor(command);
         jp.setTabCompleter(command);
+        getServer().getPluginManager().registerEvents(new Updates(this), this);
         new Metrics(this, 36202);
     }
 

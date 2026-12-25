@@ -6,6 +6,10 @@ config-version: 2
 # Message language: auto (each player's game language), en, ja
 language: auto
 
+# Tell admins and the console when a new version is out. Asks shelf.aki.sh, the author's site, twice a day; nothing is
+# downloaded.
+update-check: true
+
 kanji:
   # Convert the kana to kanji with Google Input Tools. This sends the kana of each converted message
   # to Google. When it is off, or Google does not answer in time, the kana are shown.
