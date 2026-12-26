@@ -15,27 +15,27 @@ Adds the Japanese text, with kanji, to chat typed in romaji (Minecraft plugin, P
 
 Download: [CraftShelf](https://shelf.aki.sh/en/p/japanesechat) · [GitHub Releases](https://github.com/AxAce67/JapaneseChat/releases)
 
-Adds the Japanese reading after chat messages typed in romaji.
+Adds the Japanese text, with kanji, after chat messages typed in romaji.
 
 ```
 <Steve> kyou ha ii tenki (今日はいい天気)
 ```
 
-<img src=".github/images/chat.jpg" width="100%" alt="Chat with the Japanese reading added">
+<img src=".github/images/chat.jpg" width="100%" alt="Chat with the Japanese text added">
 
 ## Features
 
 - Type as you would with a Japanese keyboard input: `konnichiha`, `minna`, `gakkou`, `ra-men`
 - Words with capital letters, URLs and player names stay as they are. `kore OK desu` becomes これ OK です. A capital at the start of a sentence, as in `Ohayou`, does not matter
 - A few English words in a romaji sentence are fine: `kyou no event tanoshimi` becomes 今日の event 楽しみ. Messages with more English than that are not converted
-- Chat formats from other plugins stay intact, because the reading is only added after the message
+- Chat formats from other plugins stay intact, because the Japanese is only added after the message
 - Place names, nicknames and words that come out in the wrong kanji can go into a dictionary of your own
-- Players choose whether their own messages are converted, and whether they see other people's readings
+- Players choose whether their own messages are converted, and whether they see the Japanese after other people's
 
 ## Getting started
 
-1. Put the jar in `plugins/` and start the server. Romaji messages now get a reading.
-2. Players who do not want it can type `/jp off` for their own messages, or `/jp view off` to hide other people's readings.
+1. Put the jar in `plugins/` and start the server. Romaji messages now get the Japanese text.
+2. Players who do not want it can type `/jp off` for their own messages, or `/jp view off` to hide the Japanese after other people's messages.
 
 **To get kanji, the kana of each converted message are sent to Google.** Player names and other messages are not. If you do not want this, set `kanji.enabled: false` in `plugins/JapaneseChat/config.yml` and run `/jp reload`. Readings are then in kana only.
 
@@ -81,11 +81,11 @@ These are in `plugins/JapaneseChat/config.yml`.
 |---|---|---|
 | `language` | `auto` | Language of the messages. `auto` is the language of each player's game |
 | `update-check` | `true` | Tell admins and the console when a new version is out |
-| `kanji.enabled` | `true` | Convert to kanji. With `false`, readings are in kana and nothing is sent to Google |
+| `kanji.enabled` | `true` | Convert to kanji. With `false`, the Japanese is in kana only and nothing is sent to Google |
 | `kanji.timeout-ms` | `2000` | How long to wait for Google, in milliseconds |
 | `format` | `" <gray>(<converted>)"` | What is added after the message (MiniMessage) |
 | `defaults.convert` | `true` | Convert messages of players who have not chosen with `/jp` |
-| `defaults.view` | `true` | Show other people's readings to players who have not chosen |
+| `defaults.view` | `true` | Show the Japanese after other people's messages to players who have not chosen |
 
 To change messages, create `plugins/JapaneseChat/lang/messages_en.properties` with only the ones you want to change.
 They are listed in [messages.properties](src/main/resources/lang/messages.properties).
@@ -104,7 +104,7 @@ This plugin used to be called JapanizeChat. Delete the old jar.
 
 - `plugins/JapanizeChat` moves to `plugins/JapaneseChat`. `config.yml` is converted on the first start, and the old file is kept as `config-1.x.yml`.
 - The permissions are now `japanesechat.*`.
-- Players who had hidden the readings keep that choice, which is moved over when they join.
+- Players who had hidden the Japanese keep that choice, which is moved over when they join.
 
 ## Requirements
 

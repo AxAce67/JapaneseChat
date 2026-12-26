@@ -1,4 +1,4 @@
-Adds the Japanese reading after chat messages typed in romaji.
+Adds the Japanese text, with kanji, after chat messages typed in romaji.
 
 ```
 <Steve> kyou ha ii tenki (今日はいい天気)
@@ -38,12 +38,12 @@ Place names, nicknames and words that keep coming out in the wrong kanji can go 
 
 - Words with capital letters, URLs and player names stay as they are. `kore OK desu` becomes これ OK です. A capital at the start of a sentence, as in `Ohayou`, does not matter
 - A few English words in a romaji sentence are fine: `kyou no event tanoshimi` becomes 今日の event 楽しみ. Messages with more English than that are not converted
-- Chat formats from other plugins stay intact, because the reading is only added after the message
+- Chat formats from other plugins stay intact, because the Japanese is only added after the message
 
 ## Getting started
 
-1. Put the jar in `plugins/` and start the server. Romaji messages now get a reading.
-2. Players who do not want it can type `/jp off` for their own messages, or `/jp view off` to hide other people's readings.
+1. Put the jar in `plugins/` and start the server. Romaji messages now get the Japanese text.
+2. Players who do not want it can type `/jp off` for their own messages, or `/jp view off` to hide the Japanese after other people's messages.
 
 **To get kanji, the kana of each converted message are sent to Google.** Player names and other messages are not. If you do not want this, set `kanji.enabled: false` in `plugins/JapaneseChat/config.yml` and run `/jp reload`. Readings are then in kana only.
 
@@ -53,7 +53,7 @@ Place names, nicknames and words that keep coming out in the wrong kanji can go 
 |---|---|
 | `/jp` | Your settings and help |
 | `/jp on`, `/jp off` | Convert your own messages or not |
-| `/jp view [on\|off]` | Show other people's readings or not |
+| `/jp view [on\|off]` | Show the Japanese after other people's messages or not |
 | `/jp dict` | The dictionary: list, add and remove (admins) |
 | `/jp test <text>` | Try a conversion (admins) |
 | `/jp reload` | Read the settings again (admins) |
@@ -72,7 +72,7 @@ First check with `/jp` that your own messages are converted. Even then, these ar
 
 Admins can try a message with `/jp test <text>`.
 
-### The reading stays in kana, without kanji
+### The Japanese stays in kana, without kanji
 
 This happens when Google does not answer within 2 seconds. After failing twice in a row, the plugin waits about 30 seconds before it tries again. If you never get kanji, check that the server can connect to `inputtools.google.com` and that `kanji.enabled` is `true`.
 
@@ -80,7 +80,7 @@ This happens when Google does not answer within 2 seconds. After failing twice i
 
 Words with the same reading can be mixed up. Add the ones that are always wrong to the dictionary with `/jp dict add <reading> <word>`.
 
-### I am the only one who cannot see other people's readings
+### I am the only one who cannot see the Japanese after other people's messages
 
 Turn them on with `/jp view on`.
 

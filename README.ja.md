@@ -15,13 +15,13 @@
 
 ダウンロード: [CraftShelf](https://shelf.aki.sh/p/japanesechat) · [GitHub Releases](https://github.com/AxAce67/JapaneseChat/releases)
 
-ローマ字で打ったチャットの後ろに、日本語の読みを付けます。
+ローマ字で打ったチャットの後ろに、漢字の入った日本語を付けます。
 
 ```
 <Steve> kyou ha ii tenki (今日はいい天気)
 ```
 
-<img src=".github/images/chat.jpg" width="100%" alt="ローマ字の発言の後ろに読みが付いたチャット">
+<img src=".github/images/chat.jpg" width="100%" alt="ローマ字の発言の後ろに日本語が付いたチャット">
 
 ## できること
 
@@ -34,7 +34,7 @@
 
 ## はじめ方
 
-1. jar を `plugins/` に入れてサーバーを起動します。これだけで、ローマ字の発言に読みが付きます。
+1. jar を `plugins/` に入れてサーバーを起動します。これだけで、ローマ字の発言に日本語が付きます。
 2. いらない人は、`/jp off` で自分の発言の変換を、`/jp view off` で他の人の変換の表示を止められます。
 
 **漢字に直すために、変換する発言をひらがなにして Google に送ります。** プレイヤー名や他の発言は送りません。送りたくないときは、`plugins/JapaneseChat/config.yml` で `kanji.enabled: false` にして `/jp reload` と打つと、変換はひらがなだけになります。
