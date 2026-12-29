@@ -4,19 +4,21 @@
 
 ### ローマ字で話す
 
-![チャットに元の発言と日本語が一緒に表示される](../images/chat.gif)
+![チャットに元の発言と日本語が一緒に表示される](../images/chat-ja.gif)
+
+この動画では漢字変換をオフにしています。`kyou ha ii tenki` の後ろに「きょうはいいてんき」と読みが付きます。
 
 「こんにちは」は `konnichiha`、「学校」は `gakkou`、「ラーメン」は `ra-men` と打てます。漢字への変換には、初期設定で Google にひらがなを送ります。
 
 ### 変換と表示を切り替える
 
-![/jp の画面](../images/settings.webp)
+![/jp の画面](../images/settings-ja.webp)
 
 自分の発言を変換したくないときは `/jp off`、他の人の変換を非表示にしたいときは `/jp view off` を使います。`/jp` で両方の設定を確認できます。
 
 ### 地名の「星丘」を辞書に登録する
 
-![hoshioka の結果が「ほしおか」から「星丘」に変わる](../images/dictionary.gif)
+![hoshioka の結果が「ほしおか」から「星丘」に変わる](../images/dictionary-ja.gif)
 
 管理者が `/jp test hoshioka` で読みを試し、`/jp dict add hoshioka 星丘` で地名を登録します。もう一度試すと「ほしおか」が「星丘」に変わります。登録した表記は `/jp dict` で確認できます。
 

@@ -47,7 +47,9 @@ Admins can run `/jp test kyou ha ii tenki` to preview the conversion. With `kanj
 | Hide translations of other players’ messages on your screen | `/jp view off` |
 | Check both settings | `/jp` |
 
-![Japanese added after the original romaji](docs/images/chat.gif)
+![Japanese added after the original romaji](docs/images/chat-en.gif)
+
+With kanji conversion off, the clip shows きょうはいいてんき after `kyou ha ii tenki`.
 
 ### Teach the server a place name
 
@@ -58,7 +60,7 @@ The recording uses `kanji.enabled: false`. Dictionary entries still work with Go
 <details>
 <summary>Watch · Teach the server a place name</summary>
 
-![The same test changes from ほしおか to 星丘 after a dictionary entry](docs/images/dictionary.gif)
+![The same test changes from ほしおか to 星丘 after a dictionary entry](docs/images/dictionary-en.gif)
 
 </details>
 

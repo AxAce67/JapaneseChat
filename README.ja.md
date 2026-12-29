@@ -47,7 +47,9 @@
 | 他の人の発言に付く日本語を隠す | `/jp view off` |
 | 両方の設定を確認する | `/jp` |
 
-![ローマ字の後ろに日本語が付く様子](docs/images/chat.gif)
+![ローマ字の後ろに日本語が付く様子](docs/images/chat-ja.gif)
+
+この動画では漢字変換をオフにしています。`kyou ha ii tenki` の後ろに「きょうはいいてんき」と読みが付きます。
 
 ### 地名の「星丘」を辞書に登録する
 
@@ -58,7 +60,7 @@
 <details>
 <summary>実演を見る　地名の「星丘」を辞書に登録する</summary>
 
-![hoshioka の結果が「ほしおか」から「星丘」に変わる](docs/images/dictionary.gif)
+![hoshioka の結果が「ほしおか」から「星丘」に変わる](docs/images/dictionary-ja.gif)
 
 </details>
 

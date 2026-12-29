@@ -4,19 +4,21 @@ Type `kyou ha ii tenki` and the chat shows `kyou ha ii tenki (今日はいい天
 
 ### Type in romaji
 
-![Three chat messages with their Japanese readings](../images/chat.gif)
+![Three chat messages with their Japanese readings](../images/chat-en.gif)
+
+With kanji conversion off, the clip shows きょうはいいてんき after `kyou ha ii tenki`.
 
 Try `konnichiha` for こんにちは, `gakkou` for 学校 or `ra-men` for ラーメン. By default the plugin sends the hiragana reading to Google for kanji conversion.
 
 ### Choose what to convert and what to see
 
-![The /jp screen](../images/settings.webp)
+![The /jp screen](../images/settings-en.webp)
 
 Use `/jp off` to stop converting your own messages. Use `/jp view off` to hide readings on other players’ messages. Check both settings with `/jp`.
 
 ### Teach the server a place name
 
-![The same test changes from ほしおか to 星丘 after a dictionary entry](../images/dictionary.gif)
+![The same test changes from ほしおか to 星丘 after a dictionary entry](../images/dictionary-en.gif)
 
 As an admin, run `/jp test hoshioka`, then add the town name with `/jp dict add hoshioka 星丘`. Repeat the test to see ほしおか become 星丘. Check the spelling with `/jp dict`.
 
