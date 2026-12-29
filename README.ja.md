@@ -15,11 +15,7 @@
 
 ダウンロード: [CraftShelf](https://shelf.aki.sh/p/japanesechat) · [GitHub Releases](https://github.com/AxAce67/JapaneseChat/releases)
 
-ローマ字で打ったチャットの後ろに、漢字の入った日本語を付けます。
-
-```
-<Steve> kyou ha ii tenki (今日はいい天気)
-```
+`kyou ha ii tenki` と打つと、チャットに `kyou ha ii tenki (今日はいい天気)` と表示されます。元のローマ字も残るので、違う漢字に変換されても読みを確認できます。
 
 <img src=".github/images/chat.jpg" width="100%" alt="ローマ字の発言の後ろに日本語が付いたチャット">
 
@@ -37,7 +33,34 @@
 1. jar を `plugins/` に入れてサーバーを起動します。これだけで、ローマ字の発言に日本語が付きます。
 2. いらない人は、`/jp off` で自分の発言の変換を、`/jp view off` で他の人の変換の表示を止められます。
 
-**漢字に直すために、変換する発言をひらがなにして Google に送ります。** プレイヤー名や他の発言は送りません。送りたくないときは、`plugins/JapaneseChat/config.yml` で `kanji.enabled: false` にして `/jp reload` と打つと、変換はひらがなだけになります。
+**漢字に直すために、変換する発言をひらがなにして Google に送ります。** プレイヤー名や他の発言は送りません。送りたくないときは、`plugins/JapaneseChat/config.yml` で `kanji.enabled: false` にして `/jp reload` と打つと、辞書にない部分はひらがなになります。
+
+### チャットに送らずに変換を試す
+
+管理者は `/jp test kyou ha ii tenki` で変換結果を確認できます。`kanji.enabled` が有効なときは、通常の発言と同じく読みを Google に送ります。
+
+### 自分の変換と他の人の表示を分ける
+
+| こうしたいとき | コマンド |
+|---|---|
+| 自分の発言にだけ日本語を付けない | `/jp off` |
+| 他の人の発言に付く日本語を隠す | `/jp view off` |
+| 両方の設定を確認する | `/jp` |
+
+![ローマ字の後ろに日本語が付く様子](docs/images/chat.gif)
+
+### 地名の「星丘」を辞書に登録する
+
+管理者が `/jp test hoshioka` で読みを試し、`/jp dict add hoshioka 星丘` で地名を登録します。もう一度試すと「ほしおか」が「星丘」に変わります。登録した表記は `/jp dict` で確認できます。
+
+撮影では `kanji.enabled: false` にしています。Google への送信を止めた状態でも辞書は使えます。試しに追加した項目は `/jp dict remove hoshioka` で消せます。
+
+<details>
+<summary>実演を見る　地名の「星丘」を辞書に登録する</summary>
+
+![hoshioka の結果が「ほしおか」から「星丘」に変わる](docs/images/dictionary.gif)
+
+</details>
 
 ## コマンドと権限
 
@@ -62,12 +85,12 @@
 地名やあだ名、いつも違う漢字になる言葉は、サーバーの辞書に入れておけます。
 
 ```
-/jp dict add sakurajou 桜城
-<Steve> sakurajou ni iku (桜城に行く)
+/jp dict add hoshioka 星丘
+<Steve> hoshioka ni iku (星丘に行く)
 ```
 
 - 読みは、ローマ字かひらがなで 1 語です。`syou` と `shou` のような打ち方の違いは、同じ読みとして扱います
-- `sakurajouni` のように、後ろに言葉が続いていても見つけます。ひらがなで 1、2 文字の読みは、1 語だけで打ったときに使います
+- `hoshiokani` のように、後ろに言葉が続いていても見つけます。ひらがなで 1、2 文字の読みは、1 語だけで打ったときに使います
 - `gg` のような、ローマ字ではない言葉も入れられます
 - 辞書の言葉は Google に送りません
 
@@ -81,7 +104,7 @@
 |---|---|---|
 | `language` | `auto` | メッセージの言語。`auto` はプレイヤーのゲームの言語 |
 | `update-check` | `true` | 新しい版が出たことを、管理者とコンソールに知らせる |
-| `kanji.enabled` | `true` | 漢字に直す。`false` ならひらがなだけで、Google には何も送らない |
+| `kanji.enabled` | `true` | 漢字に直す。`false` なら辞書だけを使い、Google には何も送らない |
 | `kanji.timeout-ms` | `2000` | Google の返事を待つ時間（ミリ秒） |
 | `format` | `" <gray>(<converted>)"` | 発言の後ろに付ける形（MiniMessage） |
 | `defaults.convert` | `true` | まだ `/jp` で選んでいない人の発言を変換する |

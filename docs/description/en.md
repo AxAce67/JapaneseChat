@@ -1,38 +1,28 @@
-Adds the Japanese text, with kanji, after chat messages typed in romaji.
-
-```
-<Steve> kyou ha ii tenki (今日はいい天気)
-```
-
-![Type in romaji and the Japanese follows](../images/chat.webp)
+Type `kyou ha ii tenki` and the chat shows `kyou ha ii tenki (今日はいい天気)`. The original romaji stays visible, so other players can still read what you typed if the conversion picks the wrong kanji.
 
 ## How to use it
 
-### Chat in romaji
+### Type in romaji
 
-Type as you would with a Japanese keyboard input: `konnichiha`, `minna`, `gakkou`, `ra-men`.
+![Three chat messages with their Japanese readings](../images/chat.gif)
 
-### Choose for yourself
+Try `konnichiha` for こんにちは, `gakkou` for 学校 or `ra-men` for ラーメン. By default the plugin sends the hiragana reading to Google for kanji conversion.
+
+### Choose what to convert and what to see
 
 ![The /jp screen](../images/settings.webp)
 
-`/jp` shows your settings. Each player can choose whether their own messages are converted, and whether they see the conversions of others.
+Use `/jp off` to stop converting your own messages. Use `/jp view off` to hide readings on other players’ messages. Check both settings with `/jp`.
 
-### Words of your own
+### Teach the server a place name
 
-![The list from /jp dict](../images/dictionary.webp)
+![The same test changes from ほしおか to 星丘 after a dictionary entry](../images/dictionary.gif)
 
-Place names, nicknames and words that keep coming out in the wrong kanji can go into the server's dictionary.
+As an admin, run `/jp test hoshioka`, then add the town name with `/jp dict add hoshioka 星丘`. Repeat the test to see ほしおか become 星丘. Check the spelling with `/jp dict`.
 
-```
-/jp dict add sakurajou 桜城
-<Steve> sakurajou ni iku (桜城に行く)
-```
+### What leaves the server?
 
-- A reading is one word of romaji or kana. Spellings such as `syou` and `shou` count as the same reading
-- It is found with more after it too, as in `sakurajouni`. Readings of one or two kana only count as a word of their own
-- Words that are not romaji, such as `gg`, can be added as well
-- Words from the dictionary are not sent to Google
+`/jp test hoshioka ni iku` previews the phrase without posting it in chat. With kanji conversion enabled, only the reading outside the dictionary match goes to Google.
 
 ## Features
 
@@ -45,7 +35,7 @@ Place names, nicknames and words that keep coming out in the wrong kanji can go 
 1. Put the jar in `plugins/` and start the server. Romaji messages now get the Japanese text.
 2. Players who do not want it can type `/jp off` for their own messages, or `/jp view off` to hide the Japanese after other people's messages.
 
-**To get kanji, the kana of each converted message are sent to Google.** Player names and other messages are not. If you do not want this, set `kanji.enabled: false` in `plugins/JapaneseChat/config.yml` and run `/jp reload`. Readings are then in kana only.
+**To get kanji, the kana of each converted message are sent to Google.** Player names and other messages are not. If you do not want this, set `kanji.enabled: false` in `plugins/JapaneseChat/config.yml` and run `/jp reload`. Only words outside the dictionary stay in kana.
 
 ## Commands
 

@@ -15,11 +15,7 @@ Adds the Japanese text, with kanji, to chat typed in romaji (Minecraft plugin, P
 
 Download: [CraftShelf](https://shelf.aki.sh/en/p/japanesechat) · [GitHub Releases](https://github.com/AxAce67/JapaneseChat/releases)
 
-Adds the Japanese text, with kanji, after chat messages typed in romaji.
-
-```
-<Steve> kyou ha ii tenki (今日はいい天気)
-```
+Type `kyou ha ii tenki` and the chat shows `kyou ha ii tenki (今日はいい天気)`. The original romaji stays visible, so other players can still read what you typed if the conversion picks the wrong kanji.
 
 <img src=".github/images/chat.jpg" width="100%" alt="Chat with the Japanese text added">
 
@@ -37,7 +33,34 @@ Adds the Japanese text, with kanji, after chat messages typed in romaji.
 1. Put the jar in `plugins/` and start the server. Romaji messages now get the Japanese text.
 2. Players who do not want it can type `/jp off` for their own messages, or `/jp view off` to hide the Japanese after other people's messages.
 
-**To get kanji, the kana of each converted message are sent to Google.** Player names and other messages are not. If you do not want this, set `kanji.enabled: false` in `plugins/JapaneseChat/config.yml` and run `/jp reload`. Readings are then in kana only.
+**To get kanji, the kana of each converted message are sent to Google.** Player names and other messages are not. If you do not want this, set `kanji.enabled: false` in `plugins/JapaneseChat/config.yml` and run `/jp reload`. Only words outside the dictionary stay in kana.
+
+### Test a phrase before posting
+
+Admins can run `/jp test kyou ha ii tenki` to preview the conversion. With `kanji.enabled` turned on, the plugin sends the reading to Google just as it does for chat.
+
+### Control what you send and what you see
+
+| Goal | Command |
+|---|---|
+| Stop adding Japanese to your own messages | `/jp off` |
+| Hide translations of other players’ messages on your screen | `/jp view off` |
+| Check both settings | `/jp` |
+
+![Japanese added after the original romaji](docs/images/chat.gif)
+
+### Teach the server a place name
+
+As an admin, run `/jp test hoshioka`, then add the town name with `/jp dict add hoshioka 星丘`. Repeat the test to see ほしおか become 星丘. Check the spelling with `/jp dict`.
+
+The recording uses `kanji.enabled: false`. Dictionary entries still work with Google conversion disabled. Remove the test entry with `/jp dict remove hoshioka`.
+
+<details>
+<summary>Watch · Teach the server a place name</summary>
+
+![The same test changes from ほしおか to 星丘 after a dictionary entry](docs/images/dictionary.gif)
+
+</details>
 
 ## Commands and permissions
 
@@ -62,12 +85,12 @@ Adds the Japanese text, with kanji, after chat messages typed in romaji.
 Place names, nicknames and words that keep coming out in the wrong kanji can go into the server's dictionary.
 
 ```
-/jp dict add sakurajou 桜城
-<Steve> sakurajou ni iku (桜城に行く)
+/jp dict add hoshioka 星丘
+<Steve> hoshioka ni iku (星丘に行く)
 ```
 
 - A reading is one word of romaji or kana. Spellings such as `syou` and `shou` count as the same reading
-- It is found with more after it too, as in `sakurajouni`. Readings of one or two kana only count as a word of their own
+- A match can start a longer phrase, as in `hoshiokani`. Readings of one or two kana only count as a word of their own
 - Words that are not romaji, such as `gg`, can be added as well
 - Words from the dictionary are not sent to Google
 
@@ -81,7 +104,7 @@ These are in `plugins/JapaneseChat/config.yml`.
 |---|---|---|
 | `language` | `auto` | Language of the messages. `auto` is the language of each player's game |
 | `update-check` | `true` | Tell admins and the console when a new version is out |
-| `kanji.enabled` | `true` | Convert to kanji. With `false`, the Japanese is in kana only and nothing is sent to Google |
+| `kanji.enabled` | `true` | Convert to kanji. With `false`, the dictionary still works and nothing is sent to Google |
 | `kanji.timeout-ms` | `2000` | How long to wait for Google, in milliseconds |
 | `format` | `" <gray>(<converted>)"` | What is added after the message (MiniMessage) |
 | `defaults.convert` | `true` | Convert messages of players who have not chosen with `/jp` |
