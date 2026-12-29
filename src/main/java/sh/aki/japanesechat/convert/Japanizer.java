@@ -25,14 +25,6 @@ public final class Japanizer {
     private static final Pattern URL = Pattern.compile("(?i)^(https?://|www\\.).+|.+\\.(com|net|org|jp|io|gg)(/.*)?$|.+\\..+/.*");
     /** "www" is laughter, on its own or after a word. */
     private static final Pattern LAUGHTER = Pattern.compile("(.*[^w])?(w+)");
-    /** English words that also read as romaji. A message of nothing else is English. */
-    private static final Set<String> ENGLISH = Set.of("no", "me", "go", "do", "be", "he", "we", "hi", "bye", "home", "game",
-            "time", "done", "gone", "none", "nope", "here", "hero", "zone", "some", "use", "save", "move", "have", "give",
-            "were", "die", "hide", "fire", "sure");
-    /** The same for words that are as likely Japanese: they only count next to one of the others. */
-    private static final Set<String> EITHER = Set.of("a", "i", "to", "so", "too", "are", "one", "take", "make", "made",
-            "same", "name", "more");
-
     /** What a phone makes of the first word of a sentence. */
     private static final Pattern FIRST_CAPITAL = Pattern.compile("[A-Z][^A-Z]*[a-z][^A-Z]*");
     /** The English spelling of place names, which would be read as ときょ and so on. */
@@ -117,7 +109,7 @@ public final class Japanizer {
             return Optional.empty();
         }
         String[] words = message.strip().split("\\s+");
-        if (english(words, dictionary)) {
+        if (EnglishWords.matches(words, dictionary)) {
             return Optional.empty();
         }
         Token[] tokens = new Token[words.length];
@@ -141,23 +133,12 @@ public final class Japanizer {
                 }
                 continue;
             }
-            // The words from here on that are read together, and where each of them ends.
-            StringBuilder run = new StringBuilder();
-            Set<Integer> ends = new HashSet<>();
-            int last = i;
-            for (int k = i; k < tokens.length && tokens[k].kana() != null; k++) {
-                run.append(tokens[k].kana());
-                ends.add(run.length());
-                last = k;
-                if (tokens[k].laughter() != null) {
-                    break;
-                }
-            }
-            Dictionary.Hit hit = dictionary.find(run.toString(), n -> ends.contains(n) || !Character.isLetter(run.charAt(n)));
-            if (hit == null) {
+            Match match = match(tokens, i, dictionary);
+            if (match == null) {
                 converted++;
                 add(parts, t.kana());
             } else {
+                Dictionary.Hit hit = match.hit();
                 parts.add(new Part(hit.word(), Kind.WORD));
                 int read = 0;
                 while (read < hit.length()) {
@@ -166,7 +147,7 @@ public final class Japanizer {
                 }
                 t = tokens[--i];
                 if (read > hit.length()) {
-                    add(parts, run.substring(hit.length(), read));
+                    add(parts, match.reading().substring(hit.length(), read));
                 }
             }
             if (t.laughter() != null) {
@@ -177,6 +158,26 @@ public final class Japanizer {
             return Optional.empty();
         }
         return Optional.of(new Result(List.copyOf(parts)));
+    }
+
+    private record Match(Dictionary.Hit hit, String reading) {}
+
+    /** Only read as far as the longest key. Keep the last token whole for punctuation and unmatched suffixes. */
+    private static Match match(Token[] tokens, int start, Dictionary dictionary) {
+        int limit = dictionary.longestReading();
+        if (limit == 0) return null;
+        StringBuilder run = new StringBuilder();
+        Set<Integer> ends = new HashSet<>();
+        for (int k = start; k < tokens.length && run.length() < limit; k++) {
+            Token token = tokens[k];
+            if (token.kana() == null) break;
+            run.append(token.kana());
+            ends.add(run.length());
+            if (token.laughter() != null) break;
+        }
+        String reading = run.toString();
+        Dictionary.Hit hit = dictionary.find(reading, n -> ends.contains(n) || !Character.isLetter(reading.charAt(n)));
+        return hit == null ? null : new Match(hit, reading);
     }
 
     private static void add(List<Part> parts, String kana) {
@@ -200,7 +201,7 @@ public final class Japanizer {
         if (dictionary.knows(bare)) {
             return lower;
         }
-        return ENGLISH.contains(bare) || PLACES.contains(bare) || read(lower, false, keep).kana() == null ? word : lower;
+        return EnglishWords.unambiguous(bare) || PLACES.contains(bare) || read(lower, false, keep).kana() == null ? word : lower;
     }
 
     private static Token read(String word, boolean between, Predicate<String> keep) {
@@ -246,21 +247,6 @@ public final class Japanizer {
     private static boolean isKept(String lower, Predicate<String> keep) {
         String end = lower.replaceFirst("[^a-z0-9_]+$", "");
         return keep.test(lower) || keep.test(end) || keep.test(end.replaceFirst("^[^a-z0-9_]+", ""));
-    }
-
-    private static boolean english(String[] words, Dictionary dictionary) {
-        boolean sure = false;
-        for (String word : words) {
-            String bare = word.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
-            if (!bare.isEmpty() && dictionary.knows(bare)) {
-                return false;
-            } else if (ENGLISH.contains(bare)) {
-                sure = true;
-            } else if (!bare.isEmpty() && !EITHER.contains(bare)) {
-                return false;
-            }
-        }
-        return sure;
     }
 
     public static Optional<String> toKana(String message, Predicate<String> keep) {

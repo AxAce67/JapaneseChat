@@ -31,13 +31,13 @@ public final class Dictionary {
 
     /** @param entries readings and what they are written as; all must be {@link #validReading valid} */
     public Dictionary(Map<String, String> entries) {
-        this.entries = Map.copyOf(entries);
+        this.entries = new TreeMap<>(entries);
         this.entries.forEach((reading, word) -> {
             String kana = kana(reading);
             if (kana == null) {
                 asTyped.put(reading, word);
             } else {
-                byKana.put(kana, word);
+                byKana.putIfAbsent(kana, word);
                 longest = Math.max(longest, kana.length());
             }
         });
@@ -125,6 +125,10 @@ public final class Dictionary {
             }
         }
         return null;
+    }
+
+    int longestReading() {
+        return longest;
     }
 
     private static String kana(String reading) {

@@ -46,4 +46,19 @@ class WordFileTest {
             assertEquals(text, Files.readString(at));
         }
     }
+
+    @Test
+    void conflictingSpellingsAreStableAndProtected(@TempDir Path dir) throws IOException {
+        Path path = dir.resolve("dict.yml");
+        for (String pair : new String[]{"syou: 章\n  shou: 翔", "shou: 翔\n  syou: 章", "shou: 翔\n  SHOU: 章"}) {
+            String original = "words:\n  " + pair + "\n";
+            Files.writeString(path, original);
+            WordFile file = new WordFile(path);
+            file.load();
+            assertFalse(file.warnings().isEmpty());
+            assertEquals("shou", file.get().same("しょう"));
+            assertFalse(file.save(Dictionary.EMPTY));
+            assertEquals(original, Files.readString(path));
+        }
+    }
 }

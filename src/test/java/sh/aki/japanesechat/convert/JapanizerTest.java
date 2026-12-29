@@ -193,4 +193,18 @@ class JapanizerTest {
     void keepsLinksWithoutAKnownEnding() {
         assertEquals(Optional.of("みて youtu.be/abc"), kana("mite youtu.be/abc"));
     }
+
+    @Test
+    void kanaCollisionUsesTheSameReadingForDisplayAndEdits() {
+        var words = new Dictionary(Map.of("syou", "章", "shou", "翔"));
+        assertEquals("翔", words.find("しょう", end -> true).word());
+        assertEquals("賞", words.with("shou", "賞").find("しょう", end -> true).word());
+    }
+
+    @Test
+    void boundedLookupKeepsSuffixAndDoesNotConsumeTheFollowingToken() {
+        var words = new Dictionary(Map.of("sakura", "桜"));
+        assertEquals("桜だよね", Japanizer.convert("sakuradayo ne", NONE, words).orElseThrow().kana());
+        assertEquals("桜桜", Japanizer.convert("sa kura sakura", NONE, words).orElseThrow().kana());
+    }
 }

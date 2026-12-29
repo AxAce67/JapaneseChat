@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 2.4.1 - 2026-12-30
+
+### Fixed
+
+- Editing a dictionary entry could change a different word when several entries shared a reading
+- Saving a dictionary with duplicate entries could overwrite the original file without warning
+- Showing or hiding a reading could alter a matching symbol in a chat prefix or message
+
 ## 2.4.0 - 2026-12-25
 
 ### Added

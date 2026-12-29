@@ -55,7 +55,10 @@ public final class WordFile {
                         String reading = Dictionary.clean(key);
                         String word = String.valueOf(value).strip();
                         if (Dictionary.validReading(reading) && !(value instanceof ConfigurationSection) && Dictionary.validWord(word)) {
-                            entries.put(reading, word);
+                            if (entries.putIfAbsent(reading, word) != null) {
+                                locked = true;
+                                found.add("Duplicate dictionary key after normalization: " + reading);
+                            }
                         } else {
                             locked = true;
                             found.add("\"" + key + "\" is left out: the reading must be one word of romaji or kana, up to "
@@ -75,7 +78,10 @@ public final class WordFile {
             locked = true;
         } else {
             words = new Dictionary(entries);
-            words.repeated().forEach(r -> found.add("\"" + r + "\" has the same reading as another line"));
+            for (String r : words.repeated()) {
+                locked = true;
+                found.add(r + " and " + words.same(r) + " have the same reading. Resolve the conflict before editing.");
+            }
         }
         warnings = List.copyOf(found);
     }

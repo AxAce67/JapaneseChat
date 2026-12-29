@@ -23,7 +23,7 @@ body:
     attributes:
       label: "JapaneseChat のバージョン"
       description: "`/version JapaneseChat` で出ます。"
-      placeholder: "2.4.0"
+      placeholder: "2.4.1"
     validations:
       required: true
   - type: input

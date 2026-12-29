@@ -23,8 +23,6 @@ import java.util.concurrent.TimeUnit;
  */
 public final class ChatListener implements Listener {
 
-    /** Holds the place of the conversion while the chat is laid out. A private-use character, never typed in romaji. */
-    private static final String MARK = "\uF8FE";
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private final JapaneseChatPlugin plugin;
 
@@ -45,13 +43,14 @@ public final class ChatListener implements Listener {
             return;
         }
         Component suffix = MM.deserialize(plugin.config().format(), Placeholder.unparsed("converted", converted.get()));
+        String marker = java.util.UUID.randomUUID().toString();
         ChatRenderer previous = event.renderer();
         event.renderer((source, name, message, viewer) -> {
             // Most renderers lay a message out once and hand the same result to everyone (Paper keeps it), so what
             // differs between viewers is put in afterwards.
             boolean show = !(viewer instanceof Player p) || p.equals(source) || plugin.settings().get(p.getUniqueId()).view();
-            return previous.render(source, name, message.append(Component.text(MARK)), viewer)
-                    .replaceText(b -> b.matchLiteral(MARK).replacement(show ? suffix : Component.empty()));
+            return insert(previous.render(source, name, message.append(Component.text(marker)), viewer),
+                    marker, show ? suffix : Component.empty());
         });
     }
 
@@ -67,5 +66,9 @@ public final class ChatListener implements Listener {
             return Optional.of(result.get().join(kana -> plugin.kanji().convert(kana, deadline).orElse(kana)));
         }
         return Optional.of(result.get().kana());
+    }
+
+    static Component insert(Component rendered, String marker, Component suffix) {
+        return rendered.replaceText(b -> b.matchLiteral(marker).replacement(suffix));
     }
 }
