@@ -25,3 +25,6 @@ defaults:
   convert: true
   # Show conversions of other players' messages (/jp view)
   view: true
+
+# Keep emoji and punctuation. These messages use local kana conversion only.
+mixed-symbols: false

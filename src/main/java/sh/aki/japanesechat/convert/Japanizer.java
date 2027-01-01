@@ -96,6 +96,44 @@ public final class Japanizer {
     private record Token(String text, String kana, String laughter, boolean unknown) {
     }
 
+    /** Keep punctuation and emoji verbatim. Never split URLs or mixed-script words for conversion. */
+    public static Optional<String> mixed(String text, Predicate<String> keep, Dictionary dictionary) {
+        if (text == null || text.codePoints().anyMatch(c -> Character.isISOControl(c)
+                || c >= 128 && Character.isLetterOrDigit(c))) return Optional.empty();
+        var chunks = java.util.regex.Pattern.compile("\\S+").matcher(text);
+        StringBuilder out = new StringBuilder();
+        int start = 0;
+        boolean any = false;
+        while (chunks.find()) {
+            String word = chunks.group();
+            if (word.chars().allMatch(c -> c < 128)) continue;
+            boolean url = URL.matcher(word).matches() || word.contains("://");
+            var parts = java.util.regex.Pattern.compile("[^\\x00-\\x7f]+").matcher(word);
+            while (parts.find()) {
+                int end = url ? chunks.start() : chunks.start() + parts.start();
+                String raw = text.substring(start, end);
+                var converted = convert(raw, keep, dictionary);
+                if (converted.isPresent()) {
+                    out.append(raw, 0, raw.length() - raw.stripLeading().length());
+                    out.append(converted.get().kana());
+                    out.append(raw.substring(raw.stripTrailing().length()));
+                    any = true;
+                } else out.append(raw);
+                start = url ? chunks.end() : chunks.start() + parts.end();
+                out.append(text, end, start);
+                if (url) break;
+            }
+        }
+        String tail = text.substring(start);
+        var last = convert(tail, keep, dictionary);
+        if (last.isPresent()) {
+            out.append(tail, 0, tail.length() - tail.stripLeading().length());
+            out.append(last.get().kana()).append(tail.substring(tail.stripTrailing().length()));
+            any = true;
+        } else out.append(tail);
+        return any ? Optional.of(out.toString()) : Optional.empty();
+    }
+
     private Japanizer() {
     }
 

@@ -56,6 +56,10 @@ public final class ChatListener implements Listener {
 
     /** Kana, then kanji if enabled and allowed. Empty when the text is not romaji. */
     public Optional<String> convert(String text, boolean mayBlock) {
+        if (plugin.config().mixedSymbols() && text != null && text.codePoints().anyMatch(c -> c >= 128)) {
+            // Mixed messages stay local even if kanji is enabled for plain romaji.
+            return Japanizer.mixed(text, plugin.settings()::isPlayerName, plugin.words().get());
+        }
         Optional<Japanizer.Result> result = Japanizer.convert(text, plugin.settings()::isPlayerName, plugin.words().get());
         if (result.isEmpty()) {
             return Optional.empty();

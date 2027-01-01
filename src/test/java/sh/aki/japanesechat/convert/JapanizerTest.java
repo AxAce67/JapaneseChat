@@ -207,4 +207,14 @@ class JapanizerTest {
         assertEquals("桜だよね", Japanizer.convert("sakuradayo ne", NONE, words).orElseThrow().kana());
         assertEquals("桜桜", Japanizer.convert("sa kura sakura", NONE, words).orElseThrow().kana());
     }
+
+    @Test
+    void localMixedSymbols() {
+        assertEquals(Optional.of("こんにちは 😊"), Japanizer.mixed("konnichiha 😊", NONE, Dictionary.EMPTY));
+        assertEquals(Optional.of("こんにちは！"), Japanizer.mixed("konnichiha！", NONE, Dictionary.EMPTY));
+        assertEquals(Optional.of("😊 おはよう"), Japanizer.mixed("😊 ohayou", NONE, Dictionary.EMPTY));
+        assertEquals(Optional.empty(), Japanizer.mixed("konnichiha 世界", NONE, Dictionary.EMPTY));
+        assertEquals(Optional.empty(), Japanizer.mixed("go home😊", NONE, Dictionary.EMPTY));
+        assertEquals(Optional.empty(), Japanizer.mixed("https://example.com/😊ohayou", NONE, Dictionary.EMPTY));
+    }
 }

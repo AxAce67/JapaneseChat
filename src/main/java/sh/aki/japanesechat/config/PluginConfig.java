@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-public record PluginConfig(String language, boolean kanji, int timeoutMs, String format, Defaults defaults,
+public record PluginConfig(String language, boolean kanji, boolean mixedSymbols, int timeoutMs, String format, Defaults defaults,
                            List<String> warnings) {
 
     public static final int CURRENT_VERSION = 2;
@@ -41,7 +41,8 @@ public record PluginConfig(String language, boolean kanji, int timeoutMs, String
             warnings.add("kanji.timeout-ms must be 200-10000, got " + timeout);
             timeout = Math.max(200, Math.min(timeout, 10_000));
         }
-        return new PluginConfig(language, bool(c, "kanji.enabled", false, warnings), timeout, format,
+        return new PluginConfig(language, bool(c, "kanji.enabled", false, warnings),
+                bool(c, "mixed-symbols", false, warnings), timeout, format,
                 new Defaults(bool(c, "defaults.convert", true, warnings), bool(c, "defaults.view", true, warnings)),
                 List.copyOf(warnings));
     }

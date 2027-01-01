@@ -107,6 +107,7 @@ These are in `plugins/JapaneseChat/config.yml`.
 | `language` | `auto` | Language of the messages. `auto` is the language of each player's game |
 | `update-check` | `true` | Tell admins and the console when a new version is out |
 | `kanji.enabled` | `true` | Convert to kanji. With `false`, the dictionary still works and nothing is sent to Google |
+| `mixed-symbols` | `false` | Keep emoji and full-width punctuation in romaji messages. These messages use local kana and dictionary conversion only. |
 | `kanji.timeout-ms` | `2000` | How long to wait for Google, in milliseconds |
 | `format` | `" <gray>(<converted>)"` | What is added after the message (MiniMessage) |
 | `defaults.convert` | `true` | Convert messages of players who have not chosen with `/jp` |

@@ -66,7 +66,7 @@ for V in "$@"; do
   rm -f "$DIR"/plugins/JapaneseChat-*.jar
   cp "$PLUGIN_JAR" "$DIR/plugins/"
   echo "eula=true" >"$DIR/eula.txt"
-  printf 'online-mode=false\nview-distance=3\nsimulation-distance=3\nserver-port=%s\nmax-players=20\n' "$PORT" \
+  printf 'server-ip=127.0.0.1\nonline-mode=false\nview-distance=3\nsimulation-distance=3\nserver-port=%s\nmax-players=20\n' "$PORT" \
     >"$DIR/server.properties"
   # A 1.x install (plugins/JapanizeChat): the folder must be moved and the config converted.
   rm -rf "$DIR/plugins/JapanizeChat" "$DIR"/plugins/JapanizeChat-*.jar
@@ -88,6 +88,16 @@ for V in "$@"; do
       "jp dict" "jp dict add sakurajou 桜城" "jp dict add gg おつかれさま" "jp dict add gg お疲れ" "jp dict" \
       "jp test kyou sakurajouni iku" "jp test gg" "jp dict remove gg" "jp dict remove nai" "jp dict add a.b x" \
       "jp test sakki no boss tsuyosugidesyo" "jp reload"; do send "$c"; done
+    # Exercise the opt-in path after migration, including supplementary Unicode characters.
+    cfg="$DIR/plugins/JapaneseChat/config.yml"
+    if grep -q '^mixed-symbols: false' "$cfg"; then
+      sed 's/^mixed-symbols: false/mixed-symbols: true/' "$cfg" >"$cfg.tmp" && mv "$cfg.tmp" "$cfg"
+      send "jp reload"
+      send "jp test konnichiha 😊"
+      send "jp test ohayou！ 🎉"
+    else
+      result="FAIL: mixed-symbols was not off after migration"
+    fi
     sleep 3
   fi
   echo "stop" >>"$DIR/cmd.txt"
@@ -104,6 +114,8 @@ for V in "$@"; do
     grep -q 'Converted config.yml from 1.x' "$log" || result="FAIL: 1.x config not converted"
     grep -q '<aqua>(<converted>)' "$cfg" || result="FAIL: converted config not saved"
     grep -qE 'konnichiha → (こんにちは|今日は)' "$log" || result="FAIL: konnichiha not converted"
+    grep -Fq 'konnichiha 😊 → こんにちは 😊' "$log" || result="FAIL: emoji lost during conversion"
+    grep -Fq 'ohayou！ 🎉 → おはよう！ 🎉' "$log" || result="FAIL: punctuation or emoji lost during conversion"
     grep -qE 'kyou ha ii tenki → .+ [0-9]+ ms' "$log" || result="FAIL: sentence not converted"
     grep -q 'hello world → not converted' "$log" || result="FAIL: English was converted"
     grep -qE 'sakki no boss tsuyosugidesyo → .* boss ' "$log" || result="FAIL: mixed message"

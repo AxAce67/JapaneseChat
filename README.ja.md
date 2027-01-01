@@ -107,6 +107,7 @@
 | `language` | `auto` | メッセージの言語。`auto` はプレイヤーのゲームの言語 |
 | `update-check` | `true` | 新しい版が出たことを、管理者とコンソールに知らせる |
 | `kanji.enabled` | `true` | 漢字に直す。`false` なら辞書だけを使い、Google には何も送らない |
+| `mixed-symbols` | `false` | 絵文字や全角記号を残してローマ字を変換する。こうした発言は辞書とかな変換のみで処理し、Googleへ送らない |
 | `kanji.timeout-ms` | `2000` | Google の返事を待つ時間（ミリ秒） |
 | `format` | `" <gray>(<converted>)"` | 発言の後ろに付ける形（MiniMessage） |
 | `defaults.convert` | `true` | まだ `/jp` で選んでいない人の発言を変換する |
